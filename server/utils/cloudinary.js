@@ -17,8 +17,12 @@ const uploadProductFiles = multer({
             return {
                 folder:          isPolar ? 'dam-lighting/polar-diagrams' : 'dam-lighting/product-images',
                 allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-                transformation:  [{ quality: 'auto', fetch_format: 'auto' }],
-                // Unique filename to avoid collisions
+                // NOTE: 'transformation' is intentionally omitted — including it
+                // causes Cloudinary to produce an "Invalid Signature" error because
+                // multer-storage-cloudinary serialises it into the signed string in
+                // a format that doesn't match Cloudinary's expected canonical form.
+                // Quality / format optimisation can be applied at delivery time via
+                // a Cloudinary URL transformation instead.
                 public_id: `${file.fieldname}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
             };
         },
