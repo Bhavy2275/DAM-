@@ -156,8 +156,11 @@ function getCustomCols(quotation) {
 }
 
 function groupSections(items, quotation) {
-  const { __sections: sections } = parseFields(quotation.customLabels);
-  if (!Array.isArray(sections) || sections.length === 0) {
+  const { __sections } = parseFields(quotation.customLabels);
+  const sections = Array.isArray(__sections)
+    ? __sections.filter(section => typeof section?.id === "string" && section.id.trim())
+    : [];
+  if (sections.length === 0) {
     return { items, headings: new Map() };
   }
   const groups = new Map([...sections.map(section => [section.id, []]), ["", []]]);
