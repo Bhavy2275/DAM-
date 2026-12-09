@@ -557,7 +557,7 @@ async function finalTableHTML(quotation, logoB64) {
     const mac = macadamCell(item.finalMacadamStep);
 
     let rowHtml = `<tr style="background:${bg}">`;
-    if (sSno) rowHtml += `<td style="${TD}text-align:center;">${item.sno || idx + 1}</td>`;
+    if (sSno) rowHtml += `<td style="${TD}text-align:center;">${idx + 1}</td>`;
     if (sLayout) rowHtml += `<td style="${TD}text-align:center;font-size:7px;">${item.layoutCode || "—"}</td>`;
     if (sCode) rowHtml += `<td style="${TD}text-align:center;font-weight:700;color:#0D1E40;font-size:7.5px;">${item.productCode || ""}</td>`;
     if (sDesc) {
@@ -633,7 +633,7 @@ async function finalTableHTML(quotation, logoB64) {
       addOnsRows += sectionHeading(grouped.headings.get(item), customCols.length + Number(sSno) + Number(sCode) + Number(sDesc));
       addOnsRows += `
 <tr style="background:${bg}">
-  ${sSno ? `<td style="${TD}text-align:center;font-weight:700;color:#0D1E40">${item.sno || addOnsIdx}</td>` : ""}
+  ${sSno ? `<td style="${TD}text-align:center;font-weight:700;color:#0D1E40">${addOnsIdx}</td>` : ""}
   ${sCode ? `<td style="${TD}text-align:center;font-weight:700;color:#0D1E40;font-size:7.5px">${item.productCode || "—"}</td>` : ""}
   ${sDesc ? `<td style="${TD}font-size:7px;color:#333;white-space:pre-wrap;overflow-wrap:anywhere">${esc(item.description || "")}</td>` : ""}
   ${customTds}
@@ -869,7 +869,7 @@ async function allRecsTableHTML(quotation) {
       }).join("");
 
       let rowHtml = `<tr style="background:${bg}">`;
-      if (sSno) rowHtml += `<td style="${TD}text-align:center;">${item.sno || idx + 1}</td>`;
+      if (sSno) rowHtml += `<td style="${TD}text-align:center;">${idx + 1}</td>`;
       if (sCode) rowHtml += `<td style="${TD}text-align:center;font-size:7.5px;">${item.layoutCode || "—"}</td>`;
       // Layout Code replaces Product Code in Recommendation PDF
       if (sDesc) {
@@ -951,7 +951,7 @@ async function allRecsTableHTML(quotation) {
       summaryRows += sectionHeading(headings.get(item), summaryColspan + activeLabels.length);
       summaryRows += `
 <tr style="background:${bg}">
-  ${sSno ? `<td style="${TD}text-align:center">${item.sno || idx + 1}</td>` : ""}
+  ${sSno ? `<td style="${TD}text-align:center">${idx + 1}</td>` : ""}
   <td style="${TD}text-align:center;font-weight:700">${qty}</td>
   <td style="${TD}text-align:center">${unit}</td>
   ${sCode ? `<td style="${TD}text-align:center;font-weight:700;color:#0D1E40;font-size:7.5px">${item.layoutCode || '\u2014'}</td>` : ''}
@@ -962,22 +962,6 @@ async function allRecsTableHTML(quotation) {
     const summaryRecTh = activeLabels.map((label, i) =>
       `<th style="${TH}">AMOUNT (${label})</th>`
     ).join("");
-
-    const summaryTotalRows = [
-      { label: "SUM", key: "sum", bg: "#f0f4f8", color: "#333" },
-      { label: `CGST ${gstRate / 2}%`, key: "cgst", bg: "#f0f4f8", color: "#333" },
-      { label: `SGST ${gstRate / 2}%`, key: "sgst", bg: "#f0f4f8", color: "#333" },
-      { label: "TOTAL", key: "total", bg: "#002061", color: "#F5A623" },
-    ].map(def => {
-      const cells = activeLabels.map(label => {
-        const t = recTotals.find(r => r.label === label);
-        return `<td style="${TD}text-align:right;font-weight:700;background: ${def.bg};color:${def.color};font-variant-numeric:tabular-nums">${fmt(t[def.key])}</td>`;
-      }).join("");
-      return `<tr>
-      <td colspan="${summaryColspan}" style="${TD}text-align:right;font-weight:700;background:${def.bg};color:${def.color};font-size:8.5px">${def.label}</td>
-      ${cells}
-    </tr>`;
-    }).join("");
 
     const summaryTable = `
 <div style="padding:16px 10px 0;font-family:Arial,sans-serif">
@@ -992,7 +976,6 @@ async function allRecsTableHTML(quotation) {
       </tr>
     </thead>
     <tbody>${summaryRows}</tbody>
-    <tfoot>${summaryTotalRows}</tfoot>
   </table>
 </div>`;
 
@@ -1011,7 +994,7 @@ async function allRecsTableHTML(quotation) {
         addOnsRows += sectionHeading(headings.get(item), customCols.length + Number(sSno) + Number(sCode) + Number(sDesc));
         addOnsRows += `
 <tr style="background:${bg}">
-  ${sSno ? `<td style="${TD}text-align:center;font-weight:700;color:#0D1E40">${item.sno || i + 1}</td>` : ""}
+  ${sSno ? `<td style="${TD}text-align:center;font-weight:700;color:#0D1E40">${i + 1}</td>` : ""}
   ${sCode ? `<td style="${TD}text-align:center;font-weight:700;color:#0D1E40;font-size:7.5px">${item.productCode || "—"}</td>` : ""}
   ${sDesc ? `<td style="${TD}font-size:7px;color:#333;white-space:pre-wrap;overflow-wrap:anywhere">${esc(item.description || "")}</td>` : ""}
   ${customTds}
@@ -1100,6 +1083,7 @@ async function generatePDF(quotation, settings, mode) {
   @page { size: Letter landscape; margin: 0; }
   img { display: block; }
   table { border-spacing: 0; }
+  tfoot { display: table-row-group; break-inside: avoid; }
 </style>
 </head>
 <body>

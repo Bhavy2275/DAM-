@@ -2666,11 +2666,12 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
     const [rowInputs, setRowInputs] = useState({});
 
     const sections = Array.isArray(customLabels.__sections) ? customLabels.__sections : [];
-    const rowsBySection = new Map([['', []], ...sections.map(section => [section.id, []])]);
+    const rowsBySection = new Map([...sections.map(section => [section.id, []]), ['', []]]);
     items.forEach((item, index) => {
         const id = item.customFields?.__sectionId;
         rowsBySection.get(rowsBySection.has(id) ? id : '').push(index);
     });
+    const rowNumbers = new Map([...rowsBySection.values()].flat().map((index, position) => [index, position + 1]));
 
     const lbl = (key, def) => getCustomLabel(customLabels, key, def);
 
@@ -3229,7 +3230,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                     <tr key={item._tempId || item.id || idx} style={{ borderBottom: '1px solid var(--color-border)', background: idx % 2 === 0 ? 'var(--color-surface)' : 'var(--color-base)' }}>
 
-                                        <td style={{ padding: '8px 8px', fontSize: 12, textAlign: 'center', verticalAlign: 'middle' }}>{idx + 1}</td>
+                                        <td style={{ padding: '8px 8px', fontSize: 12, textAlign: 'center', verticalAlign: 'middle' }}>{rowNumbers.get(idx)}</td>
 
                                         <td style={{ padding: '8px 8px', position: 'relative', minWidth: 160, verticalAlign: 'middle' }}>
 
@@ -3275,7 +3276,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                             {sections.length > 0 && (
                                                 <select className="input-dark" style={{ marginTop: 4, padding: '3px 8px', fontSize: 11 }}
-                                                    aria-label={`Section for row ${idx + 1}`}
+                                                    aria-label={`Section for row ${rowNumbers.get(idx)}`}
                                                     value={section.id}
                                                     onChange={event => updateItemAttrs(idx, {
                                                         customFields: { ...item.customFields, __sectionId: event.target.value },
