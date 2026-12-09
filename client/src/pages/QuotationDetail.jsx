@@ -165,7 +165,7 @@ export default function QuotationDetail() {
 
     return (
         <motion.div variants={staggerContainer} initial="hidden" animate="visible"
-            style={{ padding: 32, maxWidth: 1600, margin: '0 auto' }}>
+            className="dam-page" style={{ padding: 32, maxWidth: 1600, margin: '0 auto' }}>
 
             {/* ── Header ─────────────────────────────────────────────────── */}
             <motion.div variants={fadeUp}>
@@ -173,7 +173,7 @@ export default function QuotationDetail() {
                     style={{ marginBottom: 12, padding: '6px 12px', fontSize: 12 }}>
                     <ArrowLeft size={14} /> Back
                 </button>
-                <div className="flex items-center justify-between" style={{ marginBottom: 24 }}>
+                <div className="flex items-center justify-between dam-page-heading" style={{ marginBottom: 24 }}>
                     <div>
                         <h1 className="font-display" style={{ fontSize: '2.2rem', fontWeight: 700 }}>
                             {quotation.quoteNumber}
@@ -182,7 +182,7 @@ export default function QuotationDetail() {
                             {quotation.quoteTitle}
                         </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 dam-actions">
                         <StatusBadge status={quotation.status} />
                         <Link to={`/quotations/${id}/edit`} className="btn-ghost" style={{ padding: '8px 14px' }}>
                             <Edit size={14} /> Edit
@@ -199,7 +199,7 @@ export default function QuotationDetail() {
             </motion.div>
 
             {/* ── Status Actions ─────────────────────────────────────────── */}
-            <motion.div variants={fadeUp} className="flex gap-2" style={{ marginBottom: 24 }}>
+            <motion.div variants={fadeUp} className="flex gap-2 dam-actions" style={{ marginBottom: 24 }}>
                 {['SENT', 'ACCEPTED', 'REJECTED', 'INVOICED'].map(s => (
                     <button key={s} onClick={() => handleStatusChange(s)}
                         style={{
@@ -216,7 +216,7 @@ export default function QuotationDetail() {
             </motion.div>
 
             {/* ── Info Cards ─────────────────────────────────────────────── */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 32 }}>
+            <div className="dam-info-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 32 }}>
                 <motion.div variants={fadeUp} className="card-surface" style={{ padding: 20, cursor: 'default' }}>
                     <div className="label">Client</div>
                     <div style={{ fontWeight: 600, fontSize: 15 }}>{quotation.client?.fullName}</div>
@@ -248,7 +248,7 @@ export default function QuotationDetail() {
                         RECOMMENDATION COLUMNS
                     </div>
 
-                    <div style={{ overflowX: 'auto' }}>
+                    <div className="dam-table-scroll" style={{ overflowX: 'auto' }}>
                         <table style={{
                             borderCollapse: 'collapse',
                             tableLayout: 'fixed',
@@ -452,7 +452,7 @@ export default function QuotationDetail() {
                     }}>
                         <CheckCircle size={16} style={{ color: '#10B981' }} /> FINAL WORKING QUOTATION
                     </div>
-                    <div style={{ overflowX: 'auto' }}>
+                    <div className="dam-table-scroll" style={{ overflowX: 'auto' }}>
                         <table style={{
                             borderCollapse: 'collapse', tableLayout: 'fixed',
                             minWidth: 1200, width: '100%', fontSize: 11,
@@ -595,11 +595,11 @@ export default function QuotationDetail() {
             <AnimatePresence>
                 {showPdfModal && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.85)', backdropFilter: 'blur(8px)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                        className="dam-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.85)', backdropFilter: 'blur(8px)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                         onClick={() => setShowPdfModal(false)}>
                         <motion.div variants={scaleIn} initial="hidden" animate="visible" exit="hidden"
                             onClick={e => e.stopPropagation()}
-                            style={{ background: 'var(--color-elevated)', border: '1px solid var(--color-border)', borderTop: '3px solid var(--color-accent)', borderRadius: 'var(--radius-xl)', padding: 32, width: '100%', maxWidth: 480 }}>
+                            className="dam-modal-panel" style={{ background: 'var(--color-elevated)', border: '1px solid var(--color-border)', borderTop: '3px solid var(--color-accent)', borderRadius: 'var(--radius-xl)', padding: 32, width: '100%', maxWidth: 480 }}>
                             <div className="flex items-center justify-between" style={{ marginBottom: 20 }}>
                                 <h3 className="font-display" style={{ fontSize: 20, fontWeight: 700 }}>Export PDF</h3>
                                 <button onClick={() => setShowPdfModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-muted)' }}><X size={18} /></button>

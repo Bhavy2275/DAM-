@@ -1,0 +1,272 @@
+/*
+ * DAM workspace presentation. These rules do not affect generated PDFs or
+ * change which controls, columns, routes, and actions are available.
+ */
+@media screen {
+  :root {
+    --color-base: #f6f5f2;
+    --color-surface: #fff;
+    --color-elevated: #f0eee9;
+    --color-border: #d8d4ca;
+    --color-sidebar: #192331;
+    --color-sidebar-hover: #273649;
+    --color-sidebar-border: #435065;
+    --color-accent: #87540b;
+    --color-accent-dim: #6e4207;
+    --color-accent-bright: #ffe1a4;
+    --color-accent-glow: #87540b18;
+    --color-text-primary: #1d2734;
+    --color-text-secondary: #3d4857;
+    --color-text-muted: #555f6c;
+    --color-success: #116848;
+    --color-danger: #ad2525;
+    --radius-md: 10px;
+    --radius-lg: 15px;
+    --radius-xl: 18px;
+    --font-display: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+    --font-body: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+    --dam-gutter: clamp(18px, 3.1vw, 44px);
+    --dam-shadow: 0 2px 7px #2833430a;
+  }
+
+  body { line-height: 1.55; }
+  .dam-workspace, .dam-main, .dam-route, .dam-page { min-width: 0; }
+  .dam-workspace { min-height: 100dvh !important; }
+  .dam-main { max-width: 100%; }
+  .dam-main.page-ambient {
+    background: radial-gradient(ellipse at 15% 0%, #e8dfcb58 0%, transparent 48%), var(--color-base);
+  }
+  .dam-page { padding: clamp(22px, 3.4vw, 44px) var(--dam-gutter) 60px !important; }
+  .dam-page h1 {
+    font-size: clamp(1.8rem, 3.6vw, 2.65rem) !important;
+    line-height: 1.1; letter-spacing: -.035em; overflow-wrap: anywhere;
+  }
+  .dam-page h2, .dam-page h3 { line-height: 1.25; overflow-wrap: anywhere; }
+  .dam-page-heading {
+    flex-wrap: wrap; align-items: flex-end; gap: 12px 20px;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 18px; margin-bottom: clamp(18px, 3vw, 28px) !important;
+  }
+  .dam-page-heading > * { min-width: 0; }
+  .dam-page-heading > :first-child > p { font-size: 14px !important; line-height: 1.5; margin-top: 8px !important; }
+  .dam-page-heading > .flex, .dam-actions { flex-wrap: wrap; gap: 8px; }
+  .dam-actions > * { min-width: 0; }
+  .dam-toolbar { flex-wrap: wrap; gap: 8px; }
+  .dam-toolbar > div { min-width: 0; flex: 1 1 min(100%, 230px) !important; }
+  .dam-toolbar .input-dark { max-width: 100%; }
+  .dam-toolbar > button { min-height: 42px; }
+  .heading-underline::after { display: none; }
+
+  .dam-sidebar { box-shadow: 4px 0 20px #2631430c; }
+  .dam-sidebar-brand { padding-block: 15px; }
+  .dam-sidebar-nav { overflow-y: auto; min-height: 0; }
+  .dam-sidebar-link {
+    min-height: 44px; gap: 10px;
+    color: #dbe4ef !important;
+    transition: background-color .16s ease, color .16s ease !important;
+  }
+  .dam-sidebar-link > span { font-size: 14px !important; }
+  .dam-sidebar-link:hover { background: #2c3d53 !important; color: #fff !important; }
+  .dam-sidebar-link[aria-current="page"] { background: #493a2a !important; color: #ffe1a4 !important; }
+  .dam-sidebar-account > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .dam-sidebar-account > div:first-child { flex: none; }
+  .dam-sidebar-account > div:last-child > div:last-child { color: #bdc8d7 !important; font-size: 11px !important; }
+  .dam-sidebar-toggle { min-height: 42px; color: #e4ebf4 !important; }
+  .dam-sidebar-toggle:hover { background: #344760 !important; }
+  .dam-topbar {
+    min-width: 0; height: auto; min-height: 64px; gap: 10px;
+    padding: 8px var(--dam-gutter);
+    box-shadow: 0 2px 8px #17213908;
+  }
+  .dam-topbar-crumb { flex: 1 1 auto; min-width: 0; line-height: 1.25; font-size: 14px !important; }
+  .dam-topbar-crumb > span:last-child { overflow-wrap: anywhere; }
+  .dam-topbar-actions { flex: 0 1 auto; min-width: 0; gap: 10px; }
+  .dam-topbar-search { flex: 1 1 auto; min-width: 0; }
+  .dam-topbar-search .input-dark {
+    width: clamp(120px, 17vw, 210px) !important; max-width: 100%;
+    height: 42px !important; font-size: 14px !important;
+  }
+  .dam-topbar-profile { gap: 6px; flex: none; }
+  .dam-topbar-profile > button { width: 42px !important; height: 42px !important; }
+  .dam-topbar-profile > div { color: #fff !important; }
+
+  .card-surface {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--dam-shadow);
+    min-width: 0;
+  }
+  .card-surface:hover { transform: none; box-shadow: 0 4px 14px #26334413; }
+  .dam-page .card-surface > :where(div, p), .dam-modal-panel { min-width: 0; }
+  .dam-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px !important; }
+  .dam-kpis .card-surface { padding: clamp(12px, 1.8vw, 19px) !important; }
+  .dam-kpis .card-surface :is(h2, h3, p, span) { overflow-wrap: anywhere; }
+  .dam-kpis .tabular-nums { font-size: clamp(17px, 2vw, 28px) !important; overflow-wrap: anywhere; }
+  .dam-charts { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) !important; gap: 14px !important; }
+  .dam-charts .card-surface { padding: clamp(13px, 2.2vw, 24px) !important; }
+  .dam-charts .recharts-responsive-container { min-width: 0 !important; }
+  .dam-product-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important; }
+  .dam-filter-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)) !important; }
+  .dam-client-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dam-client-grid .font-display, .dam-profile-card span, .dam-product-grid .card-surface { overflow-wrap: anywhere; }
+  .dam-client-actions { opacity: 1 !important; flex: none; }
+  .dam-profile-card { flex-wrap: wrap; gap: 14px !important; }
+  .dam-profile-card > :last-child { min-width: 0; }
+  .dam-info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dam-settings-grid { grid-template-columns: minmax(145px, 190px) minmax(0, 1fr) !important; }
+  .dam-settings-nav > button { min-height: 42px; }
+  .dam-settings-nav > button > svg { flex: none; }
+  .dam-quote-row, .dam-quote-aside, .dam-quote-tools { flex-wrap: wrap; gap: 8px 12px; }
+  .dam-quote-row > :first-child { min-width: 0; flex: 1 1 230px; overflow-wrap: anywhere; }
+  .dam-quote-row > :first-child .flex { flex-wrap: wrap; }
+  .dam-quote-aside { min-width: 0; margin-left: auto; justify-content: flex-end; }
+  .dam-quote-tools { margin-left: 0 !important; gap: 2px; }
+  .dam-quote-tools > button, .dam-client-actions > :is(a, button) {
+    width: 40px; min-height: 40px; justify-content: center; align-items: center;
+  }
+
+  .label { color: var(--color-text-secondary); letter-spacing: .055em; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+  .input-dark { min-width: 0; min-height: 42px; padding-block: 9px; color: var(--color-text-primary); border-color: #b8b5ab; }
+  .input-dark::placeholder { color: #626b78; }
+  .input-dark:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-glow); }
+  :is(.dam-workspace, .dam-login) :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #155f96; outline-offset: 2px;
+  }
+  .dam-sidebar :is(a, button):focus-visible { outline-color: #ffdb8e; outline-offset: -2px; }
+  .btn-primary, .btn-ghost {
+    justify-content: center; font-size: 14px; border-radius: var(--radius-md);
+    text-align: center; line-height: 1.25; white-space: normal;
+  }
+  :is(.btn-primary, .btn-ghost):not(table *) { min-height: 42px; }
+  :is(.btn-primary, .btn-ghost) > svg { flex: none; }
+  .btn-primary { background: var(--color-accent); color: #fff; }
+  .btn-primary:hover { background: var(--color-accent-dim); filter: none; transform: none; }
+  .btn-primary:active { transform: none; }
+  .btn-ghost { background: var(--color-surface); border-color: #bbb7ac; }
+  .badge { padding: 4px 8px; font-size: 11px; white-space: nowrap; letter-spacing: .035em; }
+  .tabular-nums, .dam-data-table :is(th, td):last-child { font-variant-numeric: tabular-nums; }
+
+  /* Only data grids scroll horizontally. The toolbar and route still fit the viewport. */
+  .card-surface:has(> .dam-data-table) { overflow-x: auto !important; overscroll-behavior-x: contain; }
+  .dam-data-table { min-width: 650px; }
+  .dam-data-table thead th {
+    background: #eeece6; color: var(--color-text-secondary);
+    padding: 12px 14px; font-size: 11px; letter-spacing: .055em;
+  }
+  .dam-data-table tbody td { padding: 12px 14px; font-size: 14px; vertical-align: middle; }
+  .dam-data-table tbody td[style*="ellipsis"] { white-space: normal !important; overflow-wrap: anywhere; }
+  .dam-table-scroll { min-width: 0; max-width: 100%; overscroll-behavior-x: contain; }
+  .dam-table-scroll thead th { line-height: 1.35; }
+  .dam-table-scroll thead th[style*="font-size: 10px"] { font-size: 11px !important; }
+  .dam-table-scroll table { font-variant-numeric: tabular-nums; }
+
+  .dam-form-grid > * { min-width: 0; }
+  .dam-product-identity { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dam-product-pricing { grid-column: 1 / -1; }
+  .dam-price-inputs { flex-wrap: wrap; align-items: center; gap: 8px !important; }
+  .dam-price-inputs > select { width: min(100%, 245px) !important; padding-inline: 9px !important; font-size: 14px !important; }
+  .dam-price-inputs > :last-child { min-width: min(100%, 145px); }
+  .dam-product-pricing [style*="justify-content: space-between"] { gap: 4px 8px; flex-wrap: wrap; font-size: 11px !important; }
+  .dam-wizard-steps { flex-wrap: wrap; gap: 7px; }
+  .dam-wizard-steps > div { flex: 0 0 auto; min-width: 0; }
+  .dam-wizard-steps button { min-height: 42px; }
+  .dam-wizard-steps > div > div { width: clamp(8px, 2.2vw, 30px) !important; }
+  .dam-modal-overlay { padding: clamp(10px, 3vw, 24px) !important; overflow-y: auto; }
+  .dam-modal-panel {
+    max-height: calc(100dvh - 2 * clamp(10px, 3vw, 24px)) !important;
+    max-width: 100%; overscroll-behavior: contain;
+  }
+  .dam-modal-panel:not([style*="flex-direction: column"]) { overflow-y: auto !important; }
+  .dam-modal-panel > .flex { flex-wrap: wrap; gap: 8px; }
+  .dam-login { min-height: 100dvh; padding: clamp(16px, 4vw, 44px); }
+  .dam-login-logo { margin-bottom: clamp(16px, 4vh, 34px); }
+  .dam-login-logo > img { height: clamp(66px, 12vh, 100px) !important; max-width: 100%; object-fit: contain; }
+  .dam-login-card {
+    padding: clamp(20px, 5vw, 34px) !important;
+    box-shadow: 0 12px 38px #1b273321 !important;
+  }
+  .dam-login-card > h2 { font-size: clamp(23px, 5vw, 30px) !important; line-height: 1.2; letter-spacing: -.025em; }
+  .dam-login-card > p { font-size: 13px !important; }
+
+  @media (max-width: 1100px) {
+    .dam-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .dam-charts { grid-template-columns: minmax(0, 1fr) !important; }
+  }
+
+  @media (max-width: 780px) {
+    :root { --dam-gutter: clamp(12px, 4vw, 25px); }
+    .dam-workspace { flex-direction: column; }
+    .dam-sidebar {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'brand controls' 'nav nav';
+      position: sticky; inset: 0 0 auto;
+      width: 100% !important; height: auto; min-height: 0;
+      border-right: 0 !important; border-bottom: 1px solid var(--color-sidebar-border);
+      padding: 0 var(--dam-gutter) 6px;
+    }
+    .dam-sidebar-brand {
+      grid-area: brand; justify-content: flex-start; min-height: 50px !important;
+      padding: 6px 0; border: 0 !important;
+    }
+    .dam-sidebar-brand img { height: 34px !important; width: auto !important; max-width: 130px; }
+    .dam-sidebar-footer {
+      grid-area: controls; display: flex; align-items: center;
+      padding: 0; margin: 0; --tw-space-y-reverse: 0;
+    }
+    .dam-sidebar-footer > * { margin-block: 0 !important; }
+    .dam-sidebar-account { display: none; }
+    .dam-sidebar-toggle { width: 44px; min-height: 42px; }
+    .dam-sidebar-nav {
+      grid-area: nav; display: grid; grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column; gap: 3px; padding: 0; overflow: visible;
+    }
+    .dam-sidebar-nav > div { margin-block: 0 !important; min-width: 0; }
+    .dam-sidebar-link { flex-direction: column; justify-content: center; text-align: center; gap: 3px; padding: 5px 0; min-height: 48px; }
+    .dam-sidebar-link > span { font-size: clamp(10px, 2.8vw, 12px) !important; line-height: 1.2; }
+    .dam-sidebar-link > svg { width: 17px !important; height: 17px !important; }
+    .dam-topbar { position: static; min-height: 54px; }
+    .dam-topbar-crumb > span:first-child, .dam-topbar-crumb > span:nth-child(2) { display: none; }
+    .dam-topbar-search .input-dark { width: clamp(100px, 29vw, 170px) !important; font-size: 16px !important; }
+    .dam-page { padding-top: 19px !important; padding-bottom: 40px !important; }
+    .dam-settings-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 14px !important; }
+    .dam-settings-nav { display: flex; flex-wrap: wrap; gap: 5px; }
+    .dam-settings-nav > button { width: auto; margin: 0 !important; }
+    .dam-modal-panel { padding-inline: min(4.5vw, 23px); }
+    .dam-modal-panel[style*="padding: 32px"] { padding: clamp(14px, 4vw, 22px) !important; }
+    .input-dark, .dam-form-grid :is(input:not([type="checkbox"]), select, textarea) { font-size: 16px !important; }
+    .dam-modal-panel > div:first-child > button:has(> svg:only-child) { min-width: 42px; min-height: 42px; display: grid; place-items: center; }
+    .dam-page :is(a, button, input, select):focus { scroll-margin-top: 110px; }
+  }
+
+  @media (max-width: 540px) {
+    .dam-client-grid, .dam-info-grid, .dam-form-grid, .dam-product-identity { grid-template-columns: minmax(0, 1fr) !important; }
+    .dam-price-inputs > select { width: 100% !important; }
+    .dam-form-grid > [style*="grid-column:"] { grid-column: 1 / -1 !important; }
+    .dam-page-heading { align-items: flex-start; }
+    .dam-page-heading > :first-child { flex-basis: 100%; }
+    .dam-quote-row > :first-child, .dam-quote-aside { flex-basis: 100%; }
+    .dam-quote-aside { margin-left: 0; justify-content: space-between; }
+    .dam-quote-aside > :first-child { text-align: start !important; }
+    .dam-quote-tools { width: 100%; justify-content: flex-start; }
+    .dam-quote-tools > button, .dam-client-actions > :is(a, button) { width: 44px; min-height: 44px; }
+    .dam-modal-panel > [style*="padding: 24px"] { padding: 14px !important; }
+    .dam-wizard-steps > div > div { display: none; }
+    .dam-wizard-steps > div { flex: 1 1 120px; }
+    .dam-wizard-steps button { width: 100%; padding-inline: 6px !important; }
+    .dam-product-grid .card-surface { padding: 14px !important; }
+  }
+
+  @media (max-height: 520px) and (max-width: 820px) {
+    .dam-sidebar { position: static; }
+    .dam-page :is(a, button, input, select):focus { scroll-margin-top: 8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .card-surface, .btn-primary, .btn-ghost, .input-dark { transition: none; }
+  }
+}
+
+@media screen and (max-width: 540px) {
+  .dam-client-card-top { flex-wrap: wrap; gap: 5px 8px; }
+  .dam-client-card-top > :first-child { min-width: 0; flex: 1 1 100%; }
+}

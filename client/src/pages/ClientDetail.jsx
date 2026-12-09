@@ -48,11 +48,11 @@ export default function ClientDetail() {
     };
 
     return (
-        <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{ padding: 32, maxWidth: 1200, margin: '0 auto' }}>
+        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="dam-page" style={{ padding: 32, maxWidth: 1200, margin: '0 auto' }}>
             <button onClick={() => navigate('/clients')} className="btn-ghost" style={{ marginBottom: 16, padding: '6px 12px', fontSize: 12 }}><ArrowLeft size={14} /> Back</button>
 
             {/* Client Header Card */}
-            <motion.div variants={fadeUp} className="card-surface" style={{ padding: 32, marginBottom: 20, display: 'flex', alignItems: 'flex-start', gap: 24, cursor: 'default' }}>
+            <motion.div variants={fadeUp} className="card-surface dam-profile-card" style={{ padding: 32, marginBottom: 20, display: 'flex', alignItems: 'flex-start', gap: 24, cursor: 'default' }}>
                 <div style={{ width: 64, height: 64, borderRadius: '50%', background: getAvatarColor(client.fullName), color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, fontWeight: 700, flexShrink: 0 }}>
                     {getInitials(client.fullName)}
                 </div>
@@ -80,7 +80,7 @@ export default function ClientDetail() {
             <motion.div variants={fadeUp} className="card-surface" style={{ overflow: 'hidden', marginBottom: 24, cursor: 'default' }}>
                 <div style={{ padding: '14px 20px', fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 16, borderBottom: '1px solid var(--color-border)' }}>Quotations ({client.quotations?.length || 0})</div>
                 {client.quotations?.length > 0 ? (
-                    <table className="dark-table" style={{ tableLayout: 'fixed', width: '100%' }}>
+                    <table className="dark-table dam-data-table" style={{ tableLayout: 'fixed', width: '100%' }}>
                         <colgroup>
                             <col style={{ width: '18%' }} />
                             <col style={{ width: '30%' }} />

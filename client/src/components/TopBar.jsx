@@ -22,18 +22,18 @@ export default function TopBar() {
 
     return (
         <header
-            className="h-[60px] flex items-center justify-between px-8 sticky top-0 z-40"
+            className="h-[60px] flex items-center justify-between px-8 sticky top-0 z-40 dam-topbar"
             style={{ background: 'var(--color-surface)', borderBottom: '1px solid var(--color-border)' }}
         >
-            <div className="flex items-center gap-2" style={{ fontSize: 13 }}>
+            <div className="flex items-center gap-2 dam-topbar-crumb" style={{ fontSize: 13 }}>
                 <span style={{ color: 'var(--color-text-muted)' }}>DAM</span>
                 <span style={{ color: 'var(--color-border)' }}>/</span>
                 <span style={{ color: 'var(--color-text-primary)', fontWeight: 600 }}>{pageName}</span>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 dam-topbar-actions">
                 {/* Ghost Search */}
-                <div className="relative">
+                <div className="relative dam-topbar-search">
                     <Search size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)' }} />
                     <input
                         type="text"
@@ -47,7 +47,7 @@ export default function TopBar() {
                 </div>
 
                 {/* User */}
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 dam-topbar-profile">
                     <div style={{
                         width: 32, height: 32, borderRadius: '50%',
                         background: 'var(--color-accent)', color: 'var(--color-base)',

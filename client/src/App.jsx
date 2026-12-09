@@ -19,6 +19,7 @@ function AnimatedRoutes() {
   return (
     <AnimatePresence mode="wait">
       <motion.div
+        className="dam-route"
         key={location.pathname}
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -49,11 +50,11 @@ function ProtectedLayout() {
   if (!user) return <Navigate to="/login" replace />;
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--color-base)', display: 'flex' }}>
+    <div className="dam-workspace" style={{ minHeight: '100vh', background: 'var(--color-base)', display: 'flex' }}>
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0" style={{ minHeight: '100vh' }}>
         <TopBar />
-        <main className="flex-1 overflow-auto page-ambient">
+        <main className="flex-1 overflow-auto page-ambient dam-main">
           <AnimatedRoutes />
         </main>
       </div>

@@ -80,15 +80,15 @@ export default function Settings() {
     if (loading) return <div style={{ padding: 32 }}><div className="skeleton" style={{ height: 400 }} /></div>;
 
     return (
-        <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{ padding: 32, maxWidth: 1200, margin: '0 auto' }}>
+        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="dam-page" style={{ padding: 32, maxWidth: 1200, margin: '0 auto' }}>
             <motion.div variants={fadeUp} style={{ marginBottom: 32 }}>
                 <h1 className="font-display heading-underline" style={{ fontSize: '2.4rem', fontWeight: 700 }}>Settings</h1>
                 <p style={{ color: 'var(--color-text-secondary)', fontSize: 14, marginTop: 12 }}>Configure your workspace</p>
             </motion.div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: 24 }}>
+            <div className="dam-settings-grid" style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: 24 }}>
                 {/* Tab Nav */}
-                <motion.div variants={fadeUp} className="space-y-1">
+                <motion.div variants={fadeUp} className="space-y-1 dam-settings-nav">
                     {filteredTabs.map(tab => (
                         <button key={tab.key} onClick={() => setActiveTab(tab.key)}
                             className="flex items-center gap-2 w-full"
@@ -126,7 +126,7 @@ export default function Settings() {
                         {activeTab === 'company' && settings && (
                             <div className="card-surface" style={{ padding: 32, cursor: 'default' }}>
                                 <h3 className="font-display" style={{ fontSize: 18, fontWeight: 600, marginBottom: 20 }}>Company Information</h3>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                                <div className="dam-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                                     {[
                                         { key: 'companyName', label: 'Company Name' },
                                         { key: 'gstNumber', label: 'GST Number' },
@@ -154,7 +154,7 @@ export default function Settings() {
                         {activeTab === 'bank' && settings && (
                             <div className="card-surface" style={{ padding: 32, cursor: 'default' }}>
                                 <h3 className="font-display" style={{ fontSize: 18, fontWeight: 600, marginBottom: 20 }}>Bank Details</h3>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                                <div className="dam-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                                     {[
                                         { key: 'accountName', label: 'Account Name' },
                                         { key: 'bankName', label: 'Bank Name' },
@@ -207,7 +207,7 @@ export default function Settings() {
                                     <h3 className="font-display" style={{ fontSize: 18, fontWeight: 600 }}>Team Members</h3>
                                     <button onClick={() => setShowInviteModal(true)} className="btn-primary" style={{ padding: '8px 16px', fontSize: 12 }}><Plus size={14} /> Invite</button>
                                 </div>
-                                <table className="dark-table">
+                                <table className="dark-table dam-data-table">
                                     <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
                                     <tbody>
                                         {users.map(u => (
@@ -245,10 +245,10 @@ export default function Settings() {
                 {showInviteModal && (
                     <motion.div variants={modalOverlay} initial="hidden" animate="visible" exit="exit"
                         onClick={() => setShowInviteModal(false)}
-                        style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.85)', backdropFilter: 'blur(8px)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                        className="dam-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.85)', backdropFilter: 'blur(8px)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                     >
                         <motion.div variants={modalContent} initial="hidden" animate="visible" exit="exit" onClick={e => e.stopPropagation()}
-                            style={{ background: 'var(--color-elevated)', border: '1px solid var(--color-border)', borderTop: '2px solid var(--color-accent)', borderRadius: 'var(--radius-lg)', padding: 32, width: '100%', maxWidth: 420, boxShadow: '0 20px 80px rgba(0,0,0,0.5)' }}>
+                            className="dam-modal-panel" style={{ background: 'var(--color-elevated)', border: '1px solid var(--color-border)', borderTop: '2px solid var(--color-accent)', borderRadius: 'var(--radius-lg)', padding: 32, width: '100%', maxWidth: 420, boxShadow: '0 20px 80px rgba(0,0,0,0.5)' }}>
                             <div className="flex items-center justify-between" style={{ marginBottom: 24 }}>
                                 <h3 className="font-display" style={{ fontSize: 20, fontWeight: 600 }}>Invite User</h3>
                                 <button onClick={() => setShowInviteModal(false)} style={{ padding: 6, background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer' }}><X size={18} /></button>

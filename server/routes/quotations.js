@@ -481,6 +481,7 @@ router.post('/:id/duplicate', requireRole('ADMIN', 'STAFF'), async (req, res) =>
                 validDays: original.validDays,
                 gstRate: original.gstRate,
                 notes: original.notes,
+                customLabels: original.customLabels,
                 createdById: req.user.id,
                 lineItems: {
                     create: original.lineItems.map(item => ({
@@ -506,6 +507,7 @@ router.post('/:id/duplicate', requireRole('ADMIN', 'STAFF'), async (req, res) =>
                         finalAmount: item.finalAmount,
                         finalMacadamStep: item.finalMacadamStep,
                         finalUnit: item.finalUnit,
+                        customFields: item.customFields,
                         recommendations: {
                             create: item.recommendations.map(r => ({
                                 label: r.label, brandName: r.brandName, productCode: r.productCode,

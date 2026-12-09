@@ -28,11 +28,11 @@ export default function Sidebar() {
             initial={{ x: -100, opacity: 0 }}
             animate={{ x: 0, opacity: 1, width: w }}
             transition={{ duration: 0.4, ease: 'easeOut' }}
-            className="sticky left-0 top-0 h-screen flex-shrink-0 flex flex-col z-50"
+            className="sticky left-0 top-0 h-screen flex-shrink-0 flex flex-col z-50 dam-sidebar"
             style={{ background: 'var(--color-sidebar)', borderRight: '1px solid var(--color-sidebar-border)' }}
         >
             {/* Logo */}
-            <div className="px-4 py-5 flex items-center justify-center" style={{ borderBottom: '1px solid var(--color-sidebar-border)', minHeight: 77 }}>
+            <div className="px-4 py-5 flex items-center justify-center dam-sidebar-brand" style={{ borderBottom: '1px solid var(--color-sidebar-border)', minHeight: 77 }}>
                 {collapsed ? (
                     <img 
                         src={logo} 
@@ -51,7 +51,7 @@ export default function Sidebar() {
             </div>
 
             {/* Navigation */}
-            <nav className="flex-1 py-4 px-2 space-y-0.5">
+            <nav className="flex-1 py-4 px-2 space-y-0.5 dam-sidebar-nav">
                 {navItems.map((item, i) => {
                     if (item.adminOnly && user?.role !== 'ADMIN') return null;
                     const isActive = item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path);
@@ -65,7 +65,7 @@ export default function Sidebar() {
                         >
                             <NavLink
                                 to={item.path}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg relative group"
+                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg relative group dam-sidebar-link"
                                 style={{
                                     color: isActive ? 'var(--color-accent-bright)' : 'rgba(255,255,255,0.65)',
                                     background: isActive ? 'rgba(224,155,16,0.15)' : 'transparent',
@@ -101,9 +101,9 @@ export default function Sidebar() {
             </nav>
 
             {/* User + Collapse */}
-            <div className="px-2 pb-4 space-y-2">
+            <div className="px-2 pb-4 space-y-2 dam-sidebar-footer">
                 {!collapsed && user && (
-                    <div className="px-3 py-2 flex items-center gap-2">
+                    <div className="px-3 py-2 flex items-center gap-2 dam-sidebar-account">
                         <div style={{
                             width: 28, height: 28, borderRadius: '50%',
                             background: 'var(--color-accent)', color: '#fff',
@@ -120,7 +120,7 @@ export default function Sidebar() {
                 )}
                 <button
                     onClick={() => setCollapsed(!collapsed)}
-                    className="w-full flex items-center justify-center py-2 rounded-lg"
+                    className="w-full flex items-center justify-center py-2 rounded-lg dam-sidebar-toggle"
                     style={{
                         background: 'var(--color-sidebar-hover)', color: 'rgba(255,255,255,0.6)',
                         border: '1px solid var(--color-sidebar-border)', cursor: 'pointer',

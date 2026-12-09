@@ -127,9 +127,9 @@ export default function Quotations() {
     }
 
     return (
-        <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{ padding: 32, maxWidth: 1400, margin: '0 auto' }}>
+        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="dam-page" style={{ padding: 32, maxWidth: 1400, margin: '0 auto' }}>
             {/* Header */}
-            <motion.div variants={fadeUp} className="flex items-center justify-between" style={{ marginBottom: 32 }}>
+            <motion.div variants={fadeUp} className="flex items-center justify-between dam-page-heading" style={{ marginBottom: 32 }}>
                 <div>
                     <h1 className="font-display heading-underline" style={{ fontSize: '2.4rem', fontWeight: 700 }}>Quotations</h1>
                     <p style={{ color: 'var(--color-text-secondary)', fontSize: 14, marginTop: 12 }}>Manage your lighting quotations</p>
@@ -143,7 +143,7 @@ export default function Quotations() {
             </motion.div>
 
             {/* Filters */}
-            <motion.div variants={fadeUp} className="flex gap-3" style={{ marginBottom: 24 }}>
+            <motion.div variants={fadeUp} className="flex gap-3 dam-toolbar" style={{ marginBottom: 24 }}>
                 <div className="flex-1 relative">
                     <Search size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-accent)' }} />
                     <input type="text" placeholder="Search by quote number, project, or client..." value={search} onChange={e => setSearch(e.target.value)}
@@ -163,7 +163,7 @@ export default function Quotations() {
             <div className="space-y-3">
                 {quotations.map((q, i) => (
                     <motion.div key={q.id} variants={fadeUp} custom={i} className="card-surface" style={{ padding: 20, cursor: 'default' }}>
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between dam-quote-row">
                             <div className="flex items-center gap-4 flex-1">
                                 <div>
                                     <div className="flex items-center gap-3" style={{ marginBottom: 4 }}>
@@ -177,7 +177,7 @@ export default function Quotations() {
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-4 dam-quote-aside">
                                 <div style={{ textAlign: 'right' }}>
                                     <div style={{ fontSize: 11, color: 'var(--color-text-muted)', marginBottom: 2 }}>
                                         {new Date(q.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
@@ -187,7 +187,7 @@ export default function Quotations() {
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-1" style={{ marginLeft: 12 }}>
+                                <div className="flex items-center gap-1 dam-quote-tools" style={{ marginLeft: 12 }}>
                                     {/* View */}
                                     <button onClick={(e) => { e.stopPropagation(); if (!q.id) return toast.error('Invalid ID'); navigate(`/quotations/${q.id}`); }}
                                         title="View" style={{ padding: 8, borderRadius: 8, color: 'var(--color-text-muted)', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', transition: 'all 0.15s' }}
@@ -243,11 +243,11 @@ export default function Quotations() {
             <AnimatePresence>
                 {deleteTarget && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.88)', backdropFilter: 'blur(8px)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                        className="dam-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.88)', backdropFilter: 'blur(8px)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                         onClick={() => !deleting && setDeleteTarget(null)}>
                         <motion.div initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.92, opacity: 0 }}
                             onClick={e => e.stopPropagation()}
-                            style={{ background: 'var(--color-elevated)', border: '1px solid var(--color-border)', borderTop: '3px solid var(--color-danger)', borderRadius: 'var(--radius-xl)', padding: 32, width: '100%', maxWidth: 440 }}>
+                            className="dam-modal-panel" style={{ background: 'var(--color-elevated)', border: '1px solid var(--color-border)', borderTop: '3px solid var(--color-danger)', borderRadius: 'var(--radius-xl)', padding: 32, width: '100%', maxWidth: 440 }}>
                             <h3 className="font-display" style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Delete Quotation?</h3>
                             <p style={{ color: 'var(--color-text-secondary)', fontSize: 13, marginBottom: 6 }}>
                                 Are you sure you want to delete <strong style={{ color: 'var(--color-text-primary)' }}>{deleteTarget.quoteNumber}</strong>?

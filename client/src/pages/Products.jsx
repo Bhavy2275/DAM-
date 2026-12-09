@@ -1,3 +1,4 @@
+import { createProductMatcher } from '../lib/productSearch';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Search, Edit2, Trash2, X, Upload, Check, Filter } from 'lucide-react';
@@ -217,12 +218,9 @@ export default function Products() {
         } catch { toast.error('Failed to delete product'); }
     };
 
-    // Filter products locally
+    const matchesSearch = createProductMatcher(search);
     const filtered = products.filter(p => {
-        if (search) {
-            const s = search.toLowerCase();
-            if (!p.productCode.toLowerCase().includes(s) && !p.description.toLowerCase().includes(s) && !(p.layoutCode || '').toLowerCase().includes(s)) return false;
-        }
+        if (!matchesSearch(p)) return false;
         if (filters.bodyColour && !(p.bodyColours || []).includes(filters.bodyColour)) return false;
         if (filters.reflectorColour && !(p.reflectorColours || []).includes(filters.reflectorColour)) return false;
         if (filters.cct && !(p.colourTemps || []).includes(filters.cct)) return false;
@@ -235,9 +233,9 @@ export default function Products() {
     const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
     return (
-        <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{ padding: 32, maxWidth: 1400, margin: '0 auto' }}>
+        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="dam-page" style={{ padding: 32, maxWidth: 1400, margin: '0 auto' }}>
             {/* Header */}
-            <motion.div variants={fadeUp} className="flex items-center justify-between" style={{ marginBottom: 24 }}>
+            <motion.div variants={fadeUp} className="flex items-center justify-between dam-page-heading" style={{ marginBottom: 24 }}>
                 <div>
                     <h1 className="font-display" style={{ fontSize: '2.2rem', fontWeight: 700 }}>Product Library</h1>
                     <p style={{ color: 'var(--color-text-secondary)', fontSize: 13, marginTop: 4 }}>
@@ -252,12 +250,12 @@ export default function Products() {
             </motion.div>
 
             {/* Search + Filter Bar */}
-            <motion.div variants={fadeUp} style={{ marginBottom: 20, display: 'flex', gap: 12, alignItems: 'center' }}>
+            <motion.div variants={fadeUp} className="dam-toolbar" style={{ marginBottom: 20, display: 'flex', gap: 12, alignItems: 'center' }}>
                 <div style={{ position: 'relative', flex: 1, maxWidth: 400 }}>
                     <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)' }} />
                     <input
                         type="text" value={search} onChange={e => setSearch(e.target.value)}
-                        placeholder="Search product code or description..."
+                        placeholder="Search by code, description, brand or attribute..."
                         className="input-dark" style={{ paddingLeft: 36 }}
                     />
                 </div>
@@ -286,7 +284,7 @@ export default function Products() {
                 {showFilters && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }}
                         className="card-surface" style={{ marginBottom: 20, padding: 20, overflow: 'hidden', cursor: 'default' }}>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16 }}>
+                        <div className="dam-filter-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16 }}>
                             {[
                                 { key: 'bodyColour', label: 'Body Colour', opts: BODY_COLOURS },
                                 { key: 'reflectorColour', label: 'Reflector', opts: REFLECTOR_COLOURS },
@@ -309,84 +307,77 @@ export default function Products() {
 
             {/* Product Grid */}
             {loading ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
+                <div className="dam-product-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
                     {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
                 </div>
             ) : filtered.length === 0 ? (
-                <motion.div variants={fadeUp} className="card-surface" style={{ textAlign: 'center', padding: '60px 24px', cursor: 'default' }}>
+                <div className="card-surface" style={{ textAlign: 'center', padding: '60px 24px', cursor: 'default' }}>
                     <div style={{ fontSize: 48, marginBottom: 16 }}>💡</div>
                     <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, marginBottom: 8 }}>No Products Found</div>
                     <p style={{ color: 'var(--color-text-secondary)', marginBottom: 20, fontSize: 13 }}>
                         {search || activeFilterCount ? 'Try different search terms or clear filters.' : 'Start adding products to your master library.'}
                     </p>
                     <button onClick={openAdd} className="btn-primary"><Plus size={14} /> Add First Product</button>
-                </motion.div>
+                </div>
             ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
-                    <AnimatePresence>
-                        {filtered.map((product, i) => (
-                            <motion.div
-                                key={product.id}
-                                custom={i}
-                                variants={fadeUp}
-                                className="card-surface"
-                                style={{ padding: 20, position: 'relative', overflow: 'hidden', cursor: 'default' }}
-                                whileHover={{ y: -4, boxShadow: '0 0 0 1px var(--color-accent), 0 8px 30px rgba(245,166,35,0.15)' }}
-                                whileTap={{ scale: 0.98 }}
-                                exit={{ opacity: 0, scale: 0.95 }}
-                            >
-                                {/* Amber glow corner */}
-                                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'var(--color-accent)', opacity: 0.5, borderRadius: 'var(--radius-lg) var(--radius-lg) 0 0' }} />
+                <div className="dam-product-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
+                    {filtered.map(product => (
+                        <div
+                            key={product.id}
+                            className="card-surface"
+                            style={{ padding: 20, position: 'relative', overflow: 'hidden', cursor: 'default' }}
+                        >
+                            {/* Amber glow corner */}
+                            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'var(--color-accent)', opacity: 0.5, borderRadius: 'var(--radius-lg) var(--radius-lg) 0 0' }} />
 
-                                <div className="flex items-start justify-between" style={{ marginBottom: 10 }}>
-                                    <div>
-                                        <div style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: 'var(--color-accent)' }}>
-                                            {product.productCode}
+                            <div className="flex items-start justify-between" style={{ marginBottom: 10 }}>
+                                <div>
+                                    <div style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700, color: 'var(--color-accent)' }}>
+                                        {product.productCode}
+                                    </div>
+                                    {product.layoutCode && (
+                                        <div style={{ fontSize: 10, color: 'var(--color-text-muted)', marginTop: 2, letterSpacing: 1 }}>
+                                            Layout: {product.layoutCode}
                                         </div>
-                                        {product.layoutCode && (
-                                            <div style={{ fontSize: 10, color: 'var(--color-text-muted)', marginTop: 2, letterSpacing: 1 }}>
-                                                Layout: {product.layoutCode}
-                                            </div>
-                                        )}
-                                        {product.brandName && (
-                                            <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginTop: 2 }}>
-                                                {product.brandName}
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div style={{ display: 'flex', gap: 4 }}>
-                                        <button onClick={() => openEdit(product)} style={{ padding: 6, borderRadius: 6, border: 'none', background: 'var(--color-elevated)', color: 'var(--color-text-secondary)', cursor: 'pointer', transition: 'all 0.15s' }}
-                                            onMouseEnter={e => e.currentTarget.style.color = 'var(--color-accent)'}
+                                    )}
+                                    {product.brandName && (
+                                        <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginTop: 2 }}>
+                                            {product.brandName}
+                                        </div>
+                                    )}
+                                </div>
+                                <div style={{ display: 'flex', gap: 4 }}>
+                                    <button onClick={() => openEdit(product)} style={{ padding: 6, borderRadius: 6, border: 'none', background: 'var(--color-elevated)', color: 'var(--color-text-secondary)', cursor: 'pointer', transition: 'all 0.15s' }}
+                                        onMouseEnter={e => e.currentTarget.style.color = 'var(--color-accent)'}
+                                        onMouseLeave={e => e.currentTarget.style.color = 'var(--color-text-secondary)'}
+                                    ><Edit2 size={14} /></button>
+                                    {user?.role === 'ADMIN' && (
+                                        <button onClick={() => setDeleteConfirm(product.id)} style={{ padding: 6, borderRadius: 6, border: 'none', background: 'var(--color-elevated)', color: 'var(--color-text-secondary)', cursor: 'pointer', transition: 'all 0.15s' }}
+                                            onMouseEnter={e => e.currentTarget.style.color = 'var(--color-danger)'}
                                             onMouseLeave={e => e.currentTarget.style.color = 'var(--color-text-secondary)'}
-                                        ><Edit2 size={14} /></button>
-                                        {user?.role === 'ADMIN' && (
-                                            <button onClick={() => setDeleteConfirm(product.id)} style={{ padding: 6, borderRadius: 6, border: 'none', background: 'var(--color-elevated)', color: 'var(--color-text-secondary)', cursor: 'pointer', transition: 'all 0.15s' }}
-                                                onMouseEnter={e => e.currentTarget.style.color = 'var(--color-danger)'}
-                                                onMouseLeave={e => e.currentTarget.style.color = 'var(--color-text-secondary)'}
-                                            ><Trash2 size={14} /></button>
-                                        )}
-                                    </div>
+                                        ><Trash2 size={14} /></button>
+                                    )}
                                 </div>
+                            </div>
 
-                                <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.6, marginBottom: 12, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                                    {product.description}
-                                </p>
+                            <p style={{ fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.6, marginBottom: 12, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                                {product.description}
+                            </p>
 
-                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                                    <AttributeTagPills
-                                        bodyColours={product.bodyColours}
-                                        colourTemps={product.colourTemps}
-                                        beamAngles={product.beamAngles}
-                                        cri={product.cri}
-                                        small
-                                    />
-                                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-text-primary)' }}>
-                                        ₹{(product.listPrice || product.basePrice || 0).toLocaleString('en-IN', { minimumFractionDigits: 1 })}
-                                    </div>
+                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                                <AttributeTagPills
+                                    bodyColours={product.bodyColours}
+                                    colourTemps={product.colourTemps}
+                                    beamAngles={product.beamAngles}
+                                    cri={product.cri}
+                                    small
+                                />
+                                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                                    ₹{(product.listPrice || product.basePrice || 0).toLocaleString('en-IN', { minimumFractionDigits: 1 })}
                                 </div>
-                            </motion.div>
-                        ))}
-                    </AnimatePresence>
+                            </div>
+                        </div>
+                    ))}
                 </div>
             )}
 
@@ -395,11 +386,11 @@ export default function Products() {
                 {showModal && (
                     <motion.div
                         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.85)', backdropFilter: 'blur(8px)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}
+                        className="dam-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.85)', backdropFilter: 'blur(8px)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}
                     >
                         <motion.div
                             variants={scaleIn} initial="hidden" animate="visible" exit="hidden"
-                            style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-xl)', width: '100%', maxWidth: 680, maxHeight: '90vh', overflow: 'auto', borderTop: '3px solid var(--color-accent)' }}
+                            className="dam-modal-panel" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-xl)', width: '100%', maxWidth: 680, maxHeight: '90vh', overflow: 'auto', borderTop: '3px solid var(--color-accent)' }}
                         >
                             <div style={{ padding: '24px 24px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <h2 className="font-display" style={{ fontSize: 22, fontWeight: 700 }}>{editProduct ? 'Edit Product' : 'Add New Product'}</h2>
@@ -407,7 +398,7 @@ export default function Products() {
                             </div>
 
                             <div style={{ padding: 24 }}>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 16 }}>
+                                <div className="dam-form-grid dam-product-identity" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 16 }}>
                                     <div>
                                         <label htmlFor="prod-productCode" className="label">Product Code *</label>
                                         <EditableField style={{ height: 36, opacity: user?.role !== 'ADMIN' ? 0.6 : 1 }}>
@@ -426,9 +417,9 @@ export default function Products() {
                                                 style={{ ...inputStyle }} placeholder="e.g. LC-01" />
                                         </EditableField>
                                     </div>
-                                    <div>
+                                    <div className="dam-product-pricing">
                                         <label className="label">List Price Selection</label>
-                                        <div style={{ display: 'flex', gap: 4 }}>
+                                        <div className="dam-price-inputs" style={{ display: 'flex', gap: 4 }}>
                                             <select 
                                                 value={priceType} 
                                                 onChange={e => {
@@ -500,7 +491,7 @@ export default function Products() {
                                         </EditableField>
                                     </div>
                                 </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 24 }}>
+                                <div className="dam-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 24 }}>
                                     {/* Polar Diagram Upload */}
                                     <div style={{ padding: 14, border: '1px dashed var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-elevated)' }}>
                                         <label className="label" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
@@ -666,9 +657,9 @@ export default function Products() {
             <AnimatePresence>
                 {deleteConfirm && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.85)', backdropFilter: 'blur(8px)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        className="dam-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.85)', backdropFilter: 'blur(8px)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <motion.div variants={scaleIn} initial="hidden" animate="visible" exit="hidden"
-                            style={{ background: 'var(--color-surface)', border: '1px solid var(--color-danger)', borderRadius: 'var(--radius-xl)', padding: 32, maxWidth: 380, width: '90%', textAlign: 'center' }}>
+                            className="dam-modal-panel" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-danger)', borderRadius: 'var(--radius-xl)', padding: 32, maxWidth: 380, width: '90%', textAlign: 'center' }}>
                             <div style={{ fontSize: 40, marginBottom: 12 }}>⚠️</div>
                             <h3 className="font-display" style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Delete Product?</h3>
                             <p style={{ color: 'var(--color-text-secondary)', fontSize: 13, marginBottom: 24 }}>This will permanently remove the product from the library. Existing quotations using this product will not be affected (snapshots are preserved).</p>

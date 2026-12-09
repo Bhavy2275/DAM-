@@ -30,7 +30,7 @@ export default function Login() {
 
     return (
         <div
-            className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
+            className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden dam-login"
             style={{ background: 'var(--color-base)' }}
         >
             {/* Subtle background accents */}
@@ -40,7 +40,7 @@ export default function Login() {
 
             <div className="w-full max-w-md relative">
                 {/* Logo */}
-                <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0} className="text-center mb-10">
+                <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0} className="text-center mb-10 dam-login-logo">
                     <img
                         src={logo}
                         alt="DAM Lighting"
@@ -55,7 +55,7 @@ export default function Login() {
                 {/* Card */}
                 <motion.div
                     variants={fadeUp} initial="hidden" animate="visible" custom={1}
-                    style={{
+                    className="dam-login-card" style={{
                         background: 'var(--color-surface)',
                         border: '1px solid var(--color-border)', borderTop: '3px solid var(--color-accent)',
                         borderRadius: 'var(--radius-lg)', padding: 32,

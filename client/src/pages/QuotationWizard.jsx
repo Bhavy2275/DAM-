@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, memo } from 'react';
+import { createProductMatcher } from '../lib/productSearch';
+import { useState, useEffect, useRef, memo, Fragment } from 'react';
 
 
 
@@ -125,6 +126,11 @@ function formatTagLabel(val) {
 }
 
 
+
+function splitGst(amount) {
+    const cgst = Math.round(amount * 50) / 100;
+    return { cgst, sgst: Math.round(amount * 100) / 100 - cgst };
+}
 
 export function getCustomLabel(customLabels, key, defaultLabel) {
 
@@ -834,7 +840,7 @@ const Step3QuoteInfo = memo(function Step3QuoteInfo({ form, setForm, clients, cu
 
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+            <div className="dam-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
 
                 {[
 
@@ -1296,15 +1302,7 @@ function RecCell({ label, rec, onChange, customLabels = {}, onRenameLabel, itemI
 
                                         const searchVal = rec[f.key] || '';
 
-                                        const filteredProd = searchVal
-
-                                            ? products.filter(p =>
-
-                                                (p.productCode || '').toLowerCase().includes(searchVal.toLowerCase()) ||
-
-                                                (p.description || '').toLowerCase().includes(searchVal.toLowerCase()))
-
-                                            : products.slice(0, 10);
+                                        const filteredProd = products.filter(createProductMatcher(searchVal));
 
                                         
 
@@ -1626,7 +1624,7 @@ function ProductAttributeModal({ product, initialAttrs, editingItem, onConfirm, 
 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
 
-            style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.88)', backdropFilter: 'blur(10px)', zIndex: 1100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}
+            className="dam-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.88)', backdropFilter: 'blur(10px)', zIndex: 1100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}
 
         >
 
@@ -1636,7 +1634,7 @@ function ProductAttributeModal({ product, initialAttrs, editingItem, onConfirm, 
 
                 transition={{ type: 'spring', stiffness: 300, damping: 25 }}
 
-                style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-xl)', width: '100%', maxWidth: 600, maxHeight: '85vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', borderTop: '3px solid var(--color-accent)' }}
+                className="dam-modal-panel" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-xl)', width: '100%', maxWidth: 600, maxHeight: '85vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', borderTop: '3px solid var(--color-accent)' }}
 
             >
 
@@ -1940,11 +1938,9 @@ const Step4Recommendations = memo(function Step4Recommendations({ items, setItem
 
 
 
+    const matchesSearch = createProductMatcher(productSearch);
     const filteredProducts = products.filter(p => {
-
-        const s = productSearch.toLowerCase();
-
-        if (s && !p.productCode.toLowerCase().includes(s) && !p.description.toLowerCase().includes(s)) return false;
+        if (!matchesSearch(p)) return false;
 
         if (filterAttr.bodyColour && !(p.bodyColours || []).includes(filterAttr.bodyColour)) return false;
 
@@ -2142,7 +2138,7 @@ const Step4Recommendations = memo(function Step4Recommendations({ items, setItem
 
         const gst = sum * (gstRate / 100);
 
-        return { label, sum, gst, total: sum + gst };
+        return { label, sum, ...splitGst(gst), total: sum + gst };
 
     });
 
@@ -2212,7 +2208,7 @@ const Step4Recommendations = memo(function Step4Recommendations({ items, setItem
 
 
 
-            <div style={{ overflowX: 'auto', background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)' }}>
+            <div className="dam-table-scroll" style={{ overflowX: 'auto', background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)' }}>
 
                 <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 900 }}>
 
@@ -2476,7 +2472,9 @@ const Step4Recommendations = memo(function Step4Recommendations({ items, setItem
 
                                 { label: 'SUB-TOTAL', key: 'sum' },
 
-                                { label: `GST ${gstRate}%`, key: 'gst' },
+                                { label: `CGST ${gstRate / 2}%`, key: 'cgst' },
+
+                                { label: `SGST ${gstRate / 2}%`, key: 'sgst' },
 
                                 { label: 'GRAND TOTAL', key: 'total', bold: true },
 
@@ -2568,11 +2566,11 @@ const Step4Recommendations = memo(function Step4Recommendations({ items, setItem
 
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
 
-                        style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.85)', backdropFilter: 'blur(8px)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+                        className="dam-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.85)', backdropFilter: 'blur(8px)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
 
                         <motion.div variants={scaleIn} initial="hidden" animate="visible" exit="hidden"
 
-                            style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-xl)', width: '100%', maxWidth: 640, maxHeight: '80vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', borderTop: '3px solid var(--color-accent)' }}>
+                            className="dam-modal-panel" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-xl)', width: '100%', maxWidth: 640, maxHeight: '80vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', borderTop: '3px solid var(--color-accent)' }}>
 
                             <div style={{ padding: '20px 20px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 
@@ -2660,11 +2658,18 @@ const Step4Recommendations = memo(function Step4Recommendations({ items, setItem
 
     // ─────────────────────────────────────────────────────────────────────────────
 
-const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems, gstRate, activeLabels, notes, setNotes, settings, products = [], searches, setSearches, customLabels, onRenameLabel, customCols, setCustomCols, hiddenCols, setHiddenCols }) {
+const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems, gstRate, activeLabels, notes, setNotes, settings, products = [], searches, setSearches, customLabels, onRenameLabel, onSetSections, customCols, setCustomCols, hiddenCols, setHiddenCols }) {
 
     const [openSearch, setOpenSearch] = useState(null);
 
     const [rowInputs, setRowInputs] = useState({});
+
+    const sections = Array.isArray(customLabels.__sections) ? customLabels.__sections : [];
+    const rowsBySection = new Map([['', []], ...sections.map(section => [section.id, []])]);
+    items.forEach((item, index) => {
+        const id = item.customFields?.__sectionId;
+        rowsBySection.get(rowsBySection.has(id) ? id : '').push(index);
+    });
 
     const lbl = (key, def) => getCustomLabel(customLabels, key, def);
 
@@ -2834,13 +2839,14 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
 
 
-    const addRow = () => {
+    const addRow = (sectionId = '') => {
 
         const newIdx = items.length;
 
         setItems(prev => [...prev, {
 
             _tempId: safeUUID(),
+            customFields: { __sectionId: sectionId },
 
             productId: null, productCode: 'CUSTOM', layoutCode: '',
 
@@ -2982,6 +2988,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
     }, 0);
 
+    const { cgst, sgst } = splitGst(gstAmt);
     const grandTotal = subtotal + gstAmt;
 
 
@@ -2992,10 +2999,16 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
             <div style={{ marginBottom: 16, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
 
-                <button onClick={addRow} className="btn-primary" style={{ fontSize: 12, padding: '6px 16px' }}>
+                <button onClick={() => addRow()} className="btn-primary" style={{ fontSize: 12, padding: '6px 16px' }}>
 
                     <Plus size={14} /> Add Row
 
+                </button>
+
+                <button type="button" className="btn-ghost" onClick={() =>
+                    onSetSections([...sections, { id: safeUUID(), name: `Section ${sections.length + 1}` }])
+                }>
+                    <Plus size={14} /> Add Section
                 </button>
 
                 {activeLabels.map(label => {
@@ -3022,7 +3035,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                 {/* Visibility Toggles */}
 
-                <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center' }}>
+                <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
 
                     <span style={{ fontSize: 10, color: 'var(--color-text-muted)', fontWeight: 600, letterSpacing: 0.5 }}>HIDE/SHOW:</span>
 
@@ -3032,6 +3045,8 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                         { key: 'Product Image', label: '🖼️ Photo', tip: 'in PDF' },
 
+                        ...['Body Colour', 'Reflector Colour', 'Colour Temperature', 'Beam Angle', 'CRI'].map(key => ({ key, label: key, tip: 'in PDF' })),
+                        { key: 'Macadam', label: 'Macadam', tip: 'in PDF' },
                         { key: 'LP+18%', label: '📄 LISTING PRICE + 18%', tip: 'Globally' },
 
                     ].map(({ key, label, tip }) => {
@@ -3058,6 +3073,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                 }}
 
+                                aria-pressed={!hidden}
                                 title={`${hidden ? 'Show' : 'Hide'} ${key} ${tip}`}>
 
                                 {hidden ? <EyeOff size={11} /> : <Eye size={11} />} {label}
@@ -3088,7 +3104,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
       */}
 
-            <div style={{ overflowX: 'auto', marginBottom: 20 }}>
+            <div className="dam-table-scroll" style={{ overflowX: 'auto', marginBottom: 20 }}>
 
                 <div style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)', overflow: 'visible' }}>
 
@@ -3110,7 +3126,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                                 <span style={{ textDecoration: isHidden ? 'line-through' : 'none' }}>{h}</span>
 
-                                                <button type="button" onClick={() => setHiddenCols(prev => ({ ...prev, [h]: !prev[h] }))} style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 2, display: 'flex', color: isHidden ? 'var(--color-error)' : 'var(--color-text-muted)', opacity: isHidden ? 1 : 0.5 }} title="Toggle visibility in PDF">
+                                                <button type="button" onClick={() => setHiddenCols(prev => ({ ...prev, [h]: !prev[h] }))} style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 2, display: 'flex', color: isHidden ? 'var(--color-error)' : 'var(--color-text-muted)', opacity: isHidden ? 1 : 0.5 }} aria-label={`Show ${h} in PDF`} aria-pressed={!isHidden} title="Toggle visibility in PDF">
 
                                                     {isHidden ? <EyeOff size={12} /> : <Eye size={12} />}
 
@@ -3128,6 +3144,12 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                     <th key={col.id} style={{ padding: '10px 8px', fontSize: 10, color: 'var(--color-accent)', fontWeight: 600, letterSpacing: 0.4, textAlign: 'left', borderBottom: '1px solid var(--color-border)', whiteSpace: 'nowrap', minWidth: 110, position: 'relative', overflow: 'visible' }}>
 
+                                        <button type="button" className="btn-ghost"
+                                            aria-label={`Show ${col.label} in PDF`} aria-pressed={!hiddenCols[col.id]}
+                                            title={`Toggle ${col.label} in PDF`}
+                                            onClick={() => setHiddenCols(prev => ({ ...prev, [col.id]: !prev[col.id] }))}>
+                                            {hiddenCols[col.id] ? <EyeOff size={12} /> : <Eye size={12} />}
+                                        </button>
                                         <ColumnHeaderField col={{ ...col, label: lbl(col.id, col.label) }}
 
                                             onUpdate={updated => { onRenameLabel(updated.id, updated.label); setCustomCols(prev => prev.map(c => c.id === updated.id ? { ...c, ...updated } : c)); }}
@@ -3154,21 +3176,41 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                         <tbody>
 
-                            {items.map((item, idx) => {
+                            {[{ id: '', name: 'Unassigned' }, ...sections].map(section => (
+                                <Fragment key={section.id}>
+                                    {sections.length > 0 && (section.id || rowsBySection.get('').length > 0) && (
+                                        <tr style={{ background: 'var(--color-elevated)' }}>
+                                            <td colSpan={12 + (customCols?.length || 0)} style={{ padding: 8 }}>
+                                                {section.id ? (
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                        <input className="input-dark" value={section.name} aria-label="Section name"
+                                                            placeholder="Section name"
+                                                            onChange={event => onSetSections(sections.map(entry =>
+                                                                entry.id === section.id ? { ...entry, name: event.target.value } : entry
+                                                            ))} />
+                                                        <button type="button" className="btn-ghost" onClick={() => addRow(section.id)}>
+                                                            <Plus size={14} /> Add Row
+                                                        </button>
+                                                        <button type="button" className="btn-ghost" title="Remove section and unassign its rows"
+                                                            aria-label={`Remove section ${section.name}`}
+                                                            onClick={() => onSetSections(sections.filter(entry => entry.id !== section.id))}>
+                                                            <Trash2 size={14} />
+                                                        </button>
+                                                    </div>
+                                                ) : section.name}
+                                            </td>
+                                        </tr>
+                                    )}
+                                    {rowsBySection.get(section.id).map(idx => {
+                                const item = items[idx];
 
                                 const lpGst = item.finalListPrice ? calcLPWithGst(parseFloat(item.finalListPrice)) : null;
 
-                                const searchVal = searches[idx] !== undefined ? searches[idx] : (item.productCode || '');
+                                const searchVal = searches[idx] ?? (item.productCode === 'CUSTOM' ? '' : item.productCode || '');
 
-                                const filteredProd = searchVal
-
-                                    ? products.filter(p =>
-
-                                        p.productCode.toLowerCase().includes(searchVal.toLowerCase()) ||
-
-                                        p.description.toLowerCase().includes(searchVal.toLowerCase()))
-
-                                    : products.slice(0, 10);
+                                const filteredProd = openSearch === idx
+                                    ? products.filter(createProductMatcher(searchVal))
+                                    : [];
 
 
 
@@ -3220,7 +3262,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                             />
 
-                                            {openSearch === idx && filteredProd.length > 0 && createPortal((
+                                            {openSearch === idx && createPortal((
 
                                                 <div 
 
@@ -3250,6 +3292,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                                 >
 
+                                                    {filteredProd.length === 0 && <div role="status" style={{ padding: 8 }}>No matching products</div>}
                                                     {filteredProd.map(p => (
 
                                                         <div key={p.id}
@@ -3348,7 +3391,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                                     <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginBottom: 6, lineHeight: 1.4 }}>
 
-                                                        {(item.description || '').substring(0, 100)}
+                                                        {item.description}
 
                                                     </div>
 
@@ -3766,7 +3809,24 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                         <td style={{ padding: '8px 4px', textAlign: 'center', verticalAlign: 'middle' }}>
 
-                                            <button type="button" onClick={() => setItems(prev => prev.filter((_, i) => i !== idx))}
+                                            {sections.length > 0 && (
+                                                <select className="input-dark" aria-label={`Section for row ${idx + 1}`}
+                                                    value={section.id}
+                                                    onChange={event => updateItemAttrs(idx, {
+                                                        customFields: { ...item.customFields, __sectionId: event.target.value },
+                                                    })}>
+                                                    <option value="">Unassigned</option>
+                                                    {sections.map(entry => (
+                                                        <option key={entry.id} value={entry.id}>{entry.name.trim() || 'Untitled section'}</option>
+                                                    ))}
+                                                </select>
+                                            )}
+                                            <button type="button" onClick={() => {
+                                                setOpenSearch(null);
+                                                setSearches({});
+                                                setRowInputs({});
+                                                setItems(prev => prev.filter((_, i) => i !== idx));
+                                            }}
 
                                                 title="Remove row"
 
@@ -3784,7 +3844,9 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                 );
 
-                            })}
+                                    })}
+                                </Fragment>
+                            ))}
 
                         </tbody>
 
@@ -3808,13 +3870,12 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                         </tr>
 
-                                        <tr style={{ background: 'var(--color-base)' }}>
-
-                                            <td colSpan={11} style={{ padding: '4px 8px', textAlign: 'right', fontSize: 12, color: 'var(--color-text-secondary)' }}>GST {gstRate}%</td>
-
-                                            <td colSpan={valSpan} style={{ padding: '4px 8px', fontSize: 12, color: 'var(--color-text-secondary)' }}>{formatINR(gstAmt)}</td>
-
-                                        </tr>
+                                        {['CGST', 'SGST'].map((label, index) => (
+                                            <tr key={label} style={{ background: 'var(--color-base)' }}>
+                                                <td colSpan={11} style={{ padding: '4px 8px', textAlign: 'right', fontSize: 12 }}>{label} {gstRate / 2}%</td>
+                                                <td colSpan={valSpan} style={{ padding: '4px 8px', fontSize: 12 }}>{formatINR(index === 0 ? cgst : sgst)}</td>
+                                            </tr>
+                                        ))}
 
                                         <tr style={{ background: 'var(--color-accent)' }}>
 
@@ -3840,7 +3901,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
 
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+            <div className="dam-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
 
                 <div className="card-surface" style={{ padding: 20, cursor: 'default' }}>
 
@@ -4610,9 +4671,9 @@ export default function QuotationWizard() {
 
     return (
 
-        <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{ padding: 32, maxWidth: 1600, margin: '0 auto' }}>
+        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="dam-page" style={{ padding: 32, maxWidth: 1600, margin: '0 auto' }}>
 
-            <motion.div variants={fadeUp} className="flex items-center justify-between" style={{ marginBottom: 24 }}>
+            <motion.div variants={fadeUp} className="flex items-center justify-between dam-page-heading" style={{ marginBottom: 24 }}>
 
                 <div>
 
@@ -4642,7 +4703,7 @@ export default function QuotationWizard() {
 
 
 
-            <motion.div variants={fadeUp} className="flex items-center gap-2" style={{ marginBottom: 28 }}>
+            <motion.div variants={fadeUp} className="flex items-center gap-2 dam-wizard-steps" style={{ marginBottom: 28 }}>
 
                 {STEPS.map((s, i) => (
 
@@ -4711,6 +4772,7 @@ export default function QuotationWizard() {
                             searches={searches} setSearches={setSearches}
 
                             customLabels={customLabels} onRenameLabel={setCustomLabel}
+                            onSetSections={sections => setCustomLabel('__sections', sections)}
 
                             customCols={customCols} setCustomCols={setCustomCols}
 
@@ -4748,7 +4810,7 @@ export default function QuotationWizard() {
 
 
 
-            <div className="flex items-center justify-between" style={{ marginTop: 32 }}>
+            <div className="flex items-center justify-between dam-actions" style={{ marginTop: 32 }}>
 
                 <button onClick={handleBack} disabled={step === 0} className="btn-ghost" style={{ opacity: step === 0 ? 0.3 : 1 }}>
 

@@ -49,7 +49,7 @@ export default function Dashboard() {
     if (loading) {
         return (
             <div style={{ padding: 32 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, marginBottom: 32 }}>
+                <div className="dam-kpis" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, marginBottom: 32 }}>
                     {[1, 2, 3, 4].map(i => <div key={i} className="skeleton" style={{ height: 140 }} />)}
                 </div>
                 <div className="skeleton" style={{ height: 320, marginBottom: 20 }} />
@@ -61,9 +61,9 @@ export default function Dashboard() {
     const statusData = stats?.statusCounts ? Object.entries(stats.statusCounts).map(([name, value]) => ({ name, value })).filter(d => d.value > 0) : [];
 
     return (
-        <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{ padding: 32, maxWidth: 1400, margin: '0 auto' }}>
+        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="dam-page" style={{ padding: 32, maxWidth: 1400, margin: '0 auto' }}>
             {/* Header */}
-            <motion.div variants={fadeUp} className="flex items-center justify-between" style={{ marginBottom: 32 }}>
+            <motion.div variants={fadeUp} className="flex items-center justify-between dam-page-heading" style={{ marginBottom: 32 }}>
                 <div>
                     <h1 className="font-display heading-underline" style={{ fontSize: '2.4rem', fontWeight: 700 }}>Dashboard</h1>
                     <p style={{ color: 'var(--color-text-secondary)', fontSize: 14, marginTop: 12 }}>Welcome to DAM Lighting Solution</p>
@@ -75,7 +75,7 @@ export default function Dashboard() {
             </motion.div>
 
             {/* Stat Cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, marginBottom: 32 }}>
+            <div className="dam-kpis" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 20, marginBottom: 32 }}>
                 <StatCard label="Total Quotations" value={stats?.totalQuotations || 0} icon={FileText} color="rgba(59,130,246,0.15)" index={0} />
                 <StatCard label="Pending Quotes" value={stats?.pending || 0} icon={Clock} color="var(--color-accent-glow)" index={1} />
                 <StatCard label="Accepted" value={stats?.accepted || 0} icon={TrendingUp} color="rgba(16,185,129,0.15)" index={2} />
@@ -91,7 +91,7 @@ export default function Dashboard() {
 
 
             {/* Charts */}
-            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20, marginBottom: 32 }}>
+            <div className="dam-charts" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20, marginBottom: 32 }}>
                 <motion.div variants={fadeUp} className="card-surface" style={{ padding: 24, borderTop: '2px solid var(--color-accent)', cursor: 'default' }}>
                     <h3 className="font-display" style={{ fontSize: 18, fontWeight: 600, marginBottom: 16 }}>Monthly Quotations</h3>
                     <ResponsiveContainer width="100%" height={260}>
@@ -139,7 +139,7 @@ export default function Dashboard() {
                         View All <ArrowRight size={14} />
                     </Link>
                 </div>
-                <table className="dark-table" style={{ tableLayout: 'fixed', width: '100%' }}>
+                <table className="dark-table dam-data-table" style={{ tableLayout: 'fixed', width: '100%' }}>
                     <colgroup>
                         <col style={{ width: '150px' }} />
                         <col style={{ width: 'auto' }} />

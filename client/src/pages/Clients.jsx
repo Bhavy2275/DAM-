@@ -78,7 +78,7 @@ export default function Clients() {
         return (
             <div style={{ padding: 32 }}>
                 <div className="skeleton" style={{ height: 40, width: 200, marginBottom: 24 }} />
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div className="dam-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                     {[1, 2, 3, 4].map(i => <div key={i} className="skeleton" style={{ height: 160 }} />)}
                 </div>
             </div>
@@ -99,9 +99,9 @@ export default function Clients() {
     ];
 
     return (
-        <motion.div variants={staggerContainer} initial="hidden" animate="visible" style={{ padding: 32, maxWidth: 1400, margin: '0 auto' }}>
+        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="dam-page" style={{ padding: 32, maxWidth: 1400, margin: '0 auto' }}>
             {/* Header */}
-            <motion.div variants={fadeUp} className="flex items-center justify-between" style={{ marginBottom: 32 }}>
+            <motion.div variants={fadeUp} className="flex items-center justify-between dam-page-heading" style={{ marginBottom: 32 }}>
                 <div>
                     <h1 className="font-display heading-underline" style={{ fontSize: '2.4rem', fontWeight: 700 }}>Clients</h1>
                     <p style={{ color: 'var(--color-text-secondary)', fontSize: 14, marginTop: 12 }}>Manage your client database</p>
@@ -131,7 +131,7 @@ export default function Clients() {
                     <button onClick={() => setShowModal(true)} className="btn-primary"><Plus size={16} /> Add Client</button>
                 </motion.div>
             ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
+                <div className="dam-client-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
                     {filtered.map((c, i) => (
                         <motion.div key={c.id} variants={fadeUp} custom={i} className="card-surface group" style={{ padding: 20, cursor: 'default' }}>
                             <div className="flex items-start gap-4">
@@ -146,13 +146,13 @@ export default function Clients() {
                                 </div>
 
                                 <div className="flex-1 min-w-0">
-                                    <div className="flex items-center justify-between">
+                                    <div className="flex items-center justify-between dam-client-card-top">
                                         <div>
                                             <div className="font-display" style={{ fontSize: 16, fontWeight: 600 }}>{c.fullName}</div>
                                             <div style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>{c.companyName}</div>
                                         </div>
                                         {/* Actions — show on hover */}
-                                        <div className="flex items-center gap-1" style={{ opacity: 0, transition: 'opacity 0.2s' }}>
+                                        <div className="flex items-center gap-1 dam-client-actions" style={{ opacity: 0, transition: 'opacity 0.2s' }}>
                                             <Link to={`/clients/${c.id}`} style={{ padding: 6, borderRadius: 6, color: 'var(--color-text-muted)', display: 'flex', transition: 'all 0.15s' }}
                                                 onMouseEnter={e => { e.currentTarget.style.color = 'var(--color-info)'; e.currentTarget.style.transform = 'scale(1.15)'; }}
                                                 onMouseLeave={e => { e.currentTarget.style.color = 'var(--color-text-muted)'; e.currentTarget.style.transform = 'scale(1)'; }}>
@@ -194,17 +194,17 @@ export default function Clients() {
                 {showModal && (
                     <motion.div variants={modalOverlay} initial="hidden" animate="visible" exit="exit"
                         onClick={() => setShowModal(false)}
-                        style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.85)', backdropFilter: 'blur(8px)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                        className="dam-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(7,12,24,0.85)', backdropFilter: 'blur(8px)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                     >
                         <motion.div variants={modalContent} initial="hidden" animate="visible" exit="exit"
                             onClick={e => e.stopPropagation()}
-                            style={{ background: 'var(--color-elevated)', border: '1px solid var(--color-border)', borderTop: '2px solid var(--color-accent)', borderRadius: 'var(--radius-lg)', padding: 32, width: '100%', maxWidth: 520, boxShadow: '0 20px 80px rgba(0,0,0,0.5)' }}
+                            className="dam-modal-panel" style={{ background: 'var(--color-elevated)', border: '1px solid var(--color-border)', borderTop: '2px solid var(--color-accent)', borderRadius: 'var(--radius-lg)', padding: 32, width: '100%', maxWidth: 520, boxShadow: '0 20px 80px rgba(0,0,0,0.5)' }}
                         >
                             <div className="flex items-center justify-between" style={{ marginBottom: 24 }}>
                                 <h3 className="font-display" style={{ fontSize: 22, fontWeight: 600 }}>{editingClient ? 'Edit' : 'New'} Client</h3>
                                 <button onClick={() => setShowModal(false)} style={{ padding: 8, borderRadius: 8, background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer' }}><X size={18} /></button>
                             </div>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                            <div className="dam-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                                 {CLIENT_FIELDS.map(f => {
                                     const fieldLabel = form.customLabels?.[f.key] || f.label;
                                     return (
