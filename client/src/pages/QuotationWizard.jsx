@@ -23,7 +23,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import { motion, AnimatePresence } from 'framer-motion';
 
-import { ArrowLeft, ArrowRight, Plus, Trash2, X, Save, ChevronDown, Eye, EyeOff, Download } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Plus, Trash2, X, Save, ChevronDown, Eye, EyeOff, Download } from 'lucide-react';
 
 import toast from 'react-hot-toast';
 
@@ -2673,6 +2673,13 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
     });
     const rowNumbers = new Map([...rowsBySection.values()].flat().map((index, position) => [index, position + 1]));
 
+    const moveSection = (index, direction) => {
+        const reordered = [...sections];
+        const [section] = reordered.splice(index, 1);
+        reordered.splice(index + direction, 0, section);
+        onSetSections(reordered);
+    };
+
     const lbl = (key, def) => getCustomLabel(customLabels, key, def);
 
 
@@ -3180,13 +3187,14 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                         <tbody>
 
-                            {[...sections, { id: '', name: 'Unassigned' }].map(section => (
+                            {[...sections, { id: '', name: 'Unassigned' }].map((section, sectionIndex) => (
                                 <Fragment key={section.id}>
                                     {sections.length > 0 && (section.id || rowsBySection.get('').length > 0) && (
                                         <tr style={{ background: 'var(--color-elevated)' }}>
                                             <td colSpan={12 + (customCols?.length || 0)} style={{ padding: 8 }}>
                                                 {section.id ? (
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                        <span>{sectionIndex + 1}.</span>
                                                         <input className="input-dark" value={section.name} aria-label="Section name"
                                                             style={{ width: 200 }}
                                                             ref={input => {
@@ -3200,6 +3208,18 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
                                                             onChange={event => onSetSections(sections.map(entry =>
                                                                 entry.id === section.id ? { ...entry, name: event.target.value } : entry
                                                             ))} />
+                                                        <button type="button" className="btn-ghost" title="Move section up"
+                                                            aria-label={`Move section ${sectionIndex + 1} up`}
+                                                            disabled={sectionIndex === 0}
+                                                            onClick={() => moveSection(sectionIndex, -1)}>
+                                                            <ArrowUp size={14} />
+                                                        </button>
+                                                        <button type="button" className="btn-ghost" title="Move section down"
+                                                            aria-label={`Move section ${sectionIndex + 1} down`}
+                                                            disabled={sectionIndex === sections.length - 1}
+                                                            onClick={() => moveSection(sectionIndex, 1)}>
+                                                            <ArrowDown size={14} />
+                                                        </button>
                                                         <button type="button" className="btn-ghost" onClick={() => addRow(section.id)}>
                                                             <Plus size={14} /> Add Row
                                                         </button>

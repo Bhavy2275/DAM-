@@ -170,10 +170,15 @@ function groupSections(items, quotation) {
   }
 
   const headings = new Map();
-  for (const section of [{ id: "", name: "Unassigned" }, ...sections]) {
+  for (const [index, section] of sections.entries()) {
     const firstItem = groups.get(section.id)[0];
-    if (firstItem) headings.set(firstItem, String(section.name || "").trim() || "Untitled section");
+    if (firstItem) {
+      const name = String(section.name || "").trim() || "Untitled section";
+      headings.set(firstItem, `${index + 1}. ${name}`);
+    }
   }
+  const firstUnassigned = groups.get("")[0];
+  if (firstUnassigned) headings.set(firstUnassigned, "Unassigned");
   return { items: [...groups.values()].flat(), headings };
 }
 
@@ -807,12 +812,6 @@ async function allRecsTableHTML(quotation) {
     const baseColCount = specHeaders.length;
     const theadHTML = `
 <thead>
-  <tr>
-    <th colspan="${baseColCount + (activeLabels.length * recColCount)}" style="background:#002061;color:#fff;padding:8px 15px;text-align:center;font-size:10px;letter-spacing:2px;border:none;">
-      ${banner.toUpperCase()}
-    </th>
-  </tr>
-  <tr style="height:10px;"></tr>
   <tr>
     ${specHeaders.join("")}
     ${recTh1}
