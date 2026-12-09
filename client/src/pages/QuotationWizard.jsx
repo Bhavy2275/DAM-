@@ -2661,6 +2661,7 @@ const Step4Recommendations = memo(function Step4Recommendations({ items, setItem
 const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems, gstRate, activeLabels, notes, setNotes, settings, products = [], searches, setSearches, customLabels, onRenameLabel, onSetSections, customCols, setCustomCols, hiddenCols, setHiddenCols }) {
 
     const [openSearch, setOpenSearch] = useState(null);
+    const newSectionId = useRef(null);
 
     const [rowInputs, setRowInputs] = useState({});
 
@@ -3005,9 +3006,11 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                 </button>
 
-                <button type="button" className="btn-ghost" onClick={() =>
-                    onSetSections([...sections, { id: safeUUID(), name: `Section ${sections.length + 1}` }])
-                }>
+                <button type="button" className="btn-ghost" onClick={() => {
+                    const id = safeUUID();
+                    newSectionId.current = id;
+                    onSetSections([{ id, name: `Section ${sections.length + 1}` }, ...sections]);
+                }}>
                     <Plus size={14} /> Add Section
                 </button>
 
@@ -3176,7 +3179,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                         <tbody>
 
-                            {[{ id: '', name: 'Unassigned' }, ...sections].map(section => (
+                            {[...sections, { id: '', name: 'Unassigned' }].map(section => (
                                 <Fragment key={section.id}>
                                     {sections.length > 0 && (section.id || rowsBySection.get('').length > 0) && (
                                         <tr style={{ background: 'var(--color-elevated)' }}>
@@ -3184,6 +3187,14 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
                                                 {section.id ? (
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                         <input className="input-dark" value={section.name} aria-label="Section name"
+                                                            style={{ width: 200 }}
+                                                            ref={input => {
+                                                                if (input && section.id === newSectionId.current) {
+                                                                    newSectionId.current = null;
+                                                                    input.focus();
+                                                                    input.select();
+                                                                }
+                                                            }}
                                                             placeholder="Section name"
                                                             onChange={event => onSetSections(sections.map(entry =>
                                                                 entry.id === section.id ? { ...entry, name: event.target.value } : entry
@@ -3261,6 +3272,20 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
                                                 style={{ padding: '3px 8px', fontSize: 11, width: '100%' }}
 
                                             />
+
+                                            {sections.length > 0 && (
+                                                <select className="input-dark" style={{ marginTop: 4, padding: '3px 8px', fontSize: 11 }}
+                                                    aria-label={`Section for row ${idx + 1}`}
+                                                    value={section.id}
+                                                    onChange={event => updateItemAttrs(idx, {
+                                                        customFields: { ...item.customFields, __sectionId: event.target.value },
+                                                    })}>
+                                                    <option value="">Unassigned</option>
+                                                    {sections.map(entry => (
+                                                        <option key={entry.id} value={entry.id}>{entry.name.trim() || 'Untitled section'}</option>
+                                                    ))}
+                                                </select>
+                                            )}
 
                                             {openSearch === idx && createPortal((
 
@@ -3391,7 +3416,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                                     <div style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginBottom: 6, lineHeight: 1.4 }}>
 
-                                                        {item.description}
+                                                        {(item.description || '').substring(0, 100)}
 
                                                     </div>
 
@@ -3809,18 +3834,6 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                         <td style={{ padding: '8px 4px', textAlign: 'center', verticalAlign: 'middle' }}>
 
-                                            {sections.length > 0 && (
-                                                <select className="input-dark" aria-label={`Section for row ${idx + 1}`}
-                                                    value={section.id}
-                                                    onChange={event => updateItemAttrs(idx, {
-                                                        customFields: { ...item.customFields, __sectionId: event.target.value },
-                                                    })}>
-                                                    <option value="">Unassigned</option>
-                                                    {sections.map(entry => (
-                                                        <option key={entry.id} value={entry.id}>{entry.name.trim() || 'Untitled section'}</option>
-                                                    ))}
-                                                </select>
-                                            )}
                                             <button type="button" onClick={() => {
                                                 setOpenSearch(null);
                                                 setSearches({});

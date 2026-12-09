@@ -33,10 +33,10 @@ function parseArr(val) {
 }
 
 function tagLines(val) {
-  const items = parseArr(val);
+  const items = parseArr(val).filter(value => typeof value === "string" || typeof value === "number");
   if (!items.length) return "—";
   return items.map(v =>
-    `<div style="font-size:6.5px;line-height:1.6;color:#333;text-align:center">${esc(v.replace(/DEG/g, "°").replace(/_/g, " "))}</div>`
+    `<div style="font-size:6.5px;line-height:1.6;color:#333;text-align:center">${esc(String(v).replace(/DEG/g, "°").replace(/_/g, " "))}</div>`
   ).join("");
 }
 
@@ -160,7 +160,7 @@ function groupSections(items, quotation) {
   if (!Array.isArray(sections) || sections.length === 0) {
     return { items, headings: new Map() };
   }
-  const groups = new Map([["", []], ...sections.map(section => [section.id, []])]);
+  const groups = new Map([...sections.map(section => [section.id, []]), ["", []]]);
   for (const item of items) {
     const id = parseFields(item.customFields).__sectionId;
     groups.get(groups.has(id) ? id : "").push(item);
