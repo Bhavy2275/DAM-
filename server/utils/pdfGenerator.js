@@ -208,7 +208,7 @@ const TABLE_STYLE = "width:100%;border-collapse:collapse;font-size:7.5px;";
 
 const TH = [
   "border:0.5px solid #888",
-  "padding:5px 4px",
+  "padding:5px var(--quotation-cell-padding, 4px)",
   "text-align:center",
   "font-weight:700",
   "font-size:7px",
@@ -221,12 +221,21 @@ const TH = [
 
 const TD = [
   "border:0.5px solid #888",
-  "padding:4px 4px",
+  "padding:4px var(--quotation-cell-padding, 4px)",
   "vertical-align:middle",
   "line-height:1.4",
   "font-size:7.5px",
   "color:#333",
 ].join(";") + ";";
+
+const DESCRIPTION_WIDTH = "width:40%;white-space:normal;";
+const PRICE_STYLE = "text-align:right;font-size:10px;font-variant-numeric:tabular-nums;";
+function imageCell(src, minWidth) {
+  const image = src
+    ? `<div style="contain:inline-size;min-width:${minWidth}px"><img src="${src}" style="width:100%;height:auto;max-height:145px;object-fit:contain"/></div>`
+    : "—";
+  return `<td style="${TD}text-align:center;padding:3px">${image}</td>`;
+}
 
 const TH_BRAND = [
   "border:0.5px solid #002061",
@@ -486,7 +495,7 @@ async function finalTableHTML(quotation, logoB64) {
   if (sLayout) specHeaders.push(`<th style="${TH}">LAYOUT<br>CODE</th>`);
   if (sCode) specHeaders.push(`<th style="${TH}">PRODUCT<br>CODE</th>`);
   if (sDesc) {
-    specHeaders.push(`<th style="${TH}width:140px">PRODUCT DESCRIPTION</th>`);
+    specHeaders.push(`<th style="${TH}${DESCRIPTION_WIDTH}">PRODUCT DESCRIPTION</th>`);
   }
   if (sPolar) specHeaders.push(`<th style="${TH}">POLAR<br>DIAGRAM</th>`);
   if (sProdImg) specHeaders.push(`<th style="${TH}">PRODUCT<br>IMAGE</th>`);
@@ -528,13 +537,6 @@ async function finalTableHTML(quotation, logoB64) {
     rowsHTML += sectionHeading(grouped.headings.get(item), specColCount + brandColCount);
     const bg = idx % 2 === 0 ? "#ffffff" : "#f7f9fc";
 
-    const polar = polarB64s[idx]
-      ? `<img src="${polarB64s[idx]}" style="width:48px;height:48px;object-fit:contain;display:block;margin:auto"/>`
-      : "—";
-    const prodImg = productB64s[idx]
-      ? `<img src="${productB64s[idx]}" style="width:44px;height:44px;object-fit:contain;display:block;margin:auto"/>`
-      : "—";
-
     const gstMult = 1 + (Number(quotation.gstRate) || 18) / 100;
     const priceType = item.finalPriceType || 'LP';
     // finalListPrice is always stored as NET (LP excl. GST).
@@ -566,10 +568,10 @@ async function finalTableHTML(quotation, logoB64) {
     if (sLayout) rowHtml += `<td style="${TD}text-align:center;font-size:7px;">${item.layoutCode || "—"}</td>`;
     if (sCode) rowHtml += `<td style="${TD}text-align:center;font-weight:700;color:#0D1E40;font-size:7.5px;">${item.productCode || ""}</td>`;
     if (sDesc) {
-      rowHtml += `<td style="${TD}font-size:7px;line-height:1.5;color:#333;min-width:130px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(item.description || "")}</td>`;
+      rowHtml += `<td style="${TD}font-size:7px;line-height:1.5;color:#333;min-width:210px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(item.description || "")}</td>`;
     }
-    if (sPolar) rowHtml += `<td style="${TD}text-align:center;padding:3px">${polar}</td>`;
-    if (sProdImg) rowHtml += `<td style="${TD}text-align:center;padding:3px">${prodImg}</td>`;
+    if (sPolar) rowHtml += imageCell(polarB64s[idx], 68);
+    if (sProdImg) rowHtml += imageCell(productB64s[idx], 92);
     for (const [, field] of visibleAttributes) {
       rowHtml += `<td style="${TD}text-align:center">${tagLines(item[field])}</td>`;
     }
@@ -577,12 +579,12 @@ async function finalTableHTML(quotation, logoB64) {
     if (sCode) rowHtml += `<td style="${TD}text-align:center;font-size:7px">${item.finalProductCode || "—"}</td>`;
     if (sQty) rowHtml += `<td style="${TD}text-align:center;font-weight:700">${qty}</td>`;
     if (sUnit) rowHtml += `<td style="${TD}text-align:center">${unit}</td>`;
-    if (sLp) rowHtml += `<td style="${TD}text-align:right;font-variant-numeric:tabular-nums">${lp}</td>`;
-    if (sLp18) rowHtml += `<td style="${TD}text-align:right;font-variant-numeric:tabular-nums;color:#555">${lp18}</td>`;
+    if (sLp) rowHtml += `<td style="${TD}${PRICE_STYLE}">${lp}</td>`;
+    if (sLp18) rowHtml += `<td style="${TD}${PRICE_STYLE}color:#555">${lp18}</td>`;
     if (sDisc) rowHtml += `<td style="${TD}text-align:center">${disc}</td>`;
-    if (sRate) rowHtml += `<td style="${TD}text-align:right;font-weight:600;font-variant-numeric:tabular-nums">${rate}</td>`;
+    if (sRate) rowHtml += `<td style="${TD}${PRICE_STYLE}font-weight:600">${rate}</td>`;
     if (sMac) rowHtml += `<td style="${TD}text-align:center">${mac}</td>`;
-    if (sAmt) rowHtml += `<td style="${TD}text-align:right;font-weight:700;color:#0D1E40;font-variant-numeric:tabular-nums">${amt}</td>`;
+    if (sAmt) rowHtml += `<td style="${TD}${PRICE_STYLE}font-weight:700;color:#0D1E40">${amt}</td>`;
     rowHtml += `</tr>`;
     rowsHTML += rowHtml;
   });
@@ -593,16 +595,16 @@ async function finalTableHTML(quotation, logoB64) {
 <tfoot>
   <tr>
     <td colspan="${footerSpan}" style="${TD}text-align:right;font-weight:700;background:#f0f4f8;font-size:8.5px">Sub-Total</td>
-    <td style="${TD}text-align:right;font-weight:700;background:#f0f4f8;font-variant-numeric:tabular-nums">${fmt(subtotal)}</td>
+    <td style="${TD}${PRICE_STYLE}font-weight:700;background:#f0f4f8">${fmt(subtotal)}</td>
   </tr>
   ${[["CGST", cgst], ["SGST", sgst]].map(([label, amount]) => `
   <tr>
     <td colspan="${footerSpan}" style="${TD}text-align:right;background:#f0f4f8;font-size:8.5px">${label} (${gstRate / 2}%)</td>
-    <td style="${TD}text-align:right;background:#f0f4f8;font-variant-numeric:tabular-nums">${fmt(amount)}</td>
+    <td style="${TD}${PRICE_STYLE}background:#f0f4f8">${fmt(amount)}</td>
   </tr>`).join("")}
   <tr>
     <td colspan="${footerSpan}" style="${TD}text-align:right;font-weight:700;background:#002061;color:#F5A623;font-size:9.5px">GRAND TOTAL</td>
-    <td style="${TD}text-align:right;font-weight:700;background:#002061;color:#F5A623;font-size:9.5px;font-variant-numeric:tabular-nums">${fmt(grand)}</td>
+    <td style="${TD}${PRICE_STYLE}font-weight:700;background:#002061;color:#F5A623">${fmt(grand)}</td>
   </tr>
 </tfoot>`;
 
@@ -612,13 +614,11 @@ async function finalTableHTML(quotation, logoB64) {
               padding:9px 14px;letter-spacing:1.5px;margin-bottom:0">
     ${banner}
   </div>
-  <div style="overflow-x:auto">
-    <table style="${TABLE_STYLE}">
-      ${theadHTML}
-      <tbody>${rowsHTML}</tbody>
-      ${tfootHTML}
-    </table>
-  </div>
+  <table style="${TABLE_STYLE}--quotation-cell-padding:2px">
+    ${theadHTML}
+    <tbody>${rowsHTML}</tbody>
+    ${tfootHTML}
+  </table>
 </div>`;
 
   // Add-ons table (only if custom columns exist)
@@ -653,7 +653,7 @@ async function finalTableHTML(quotation, logoB64) {
       <tr>
         ${sSno ? `<th style="${TH}">S.NO</th>` : ""}
         ${sCode ? `<th style="${TH}">PRODUCT<br>CODE</th>` : ""}
-        ${sDesc ? `<th style="${TH}">DESCRIPTION</th>` : ""}
+        ${sDesc ? `<th style="${TH}${DESCRIPTION_WIDTH}">DESCRIPTION</th>` : ""}
         ${addOnsThHTML}
       </tr>
     </thead>
@@ -784,14 +784,19 @@ async function allRecsTableHTML(quotation) {
     }
 
     // ── thead — each rec: QTY | Macadam Step | Space Match % | Rate | Amount ──
+    const compact = activeLabels.length >= 4;
+    const recHeaderStyle = compact ? `${TH}padding-inline:2px;` : TH;
+    const recCellStyle = compact ? `${TD}padding-inline:2px;` : TD;
     const recHeaders = [];
-    if (sQty) recHeaders.push(`<th style="${TH}">QTY</th>`);
-    if (sDisc) recHeaders.push(`<th style="${TH}">Disc %</th>`);
-    if (sMac) recHeaders.push(`<th style="${TH}">Macadam<br>Step</th>`);
-    if (sSpace) recHeaders.push(`<th style="${TH}">Space<br>Match (%)</th>`);
-    if (sRate) recHeaders.push(`<th style="${TH}">RATE</th>`);
-    if (sAmt) recHeaders.push(`<th style="${TH}">AMOUNT</th>`);
+    if (sQty) recHeaders.push(`<th style="${recHeaderStyle}">QTY</th>`);
+    if (sDisc) recHeaders.push(`<th style="${recHeaderStyle}">Disc %</th>`);
+    if (sMac) recHeaders.push(`<th style="${recHeaderStyle}">Macadam<br>Step</th>`);
+    if (sSpace) recHeaders.push(`<th style="${recHeaderStyle}">Space<br>Match (%)</th>`);
+    if (sRate) recHeaders.push(`<th style="${recHeaderStyle}">RATE</th>`);
+    if (sAmt) recHeaders.push(`<th style="${recHeaderStyle}">AMOUNT</th>`);
     const recColCount = recHeaders.length;
+    const priceStyle = `${recCellStyle}${PRICE_STYLE}${compact ? "font-size:8px;" : ""}`;
+    const formatPrice = value => compact ? fmt(value).replace("\u00a0", " ") : fmt(value);
 
     const recTh1 = brandNames.map(b =>
       `<th colspan="${recColCount}" style="${TH_GREY}letter-spacing:0.5px;">${(b || "BRAND").toUpperCase()}</th>`
@@ -803,7 +808,7 @@ async function allRecsTableHTML(quotation) {
     // Layout Code uses the same 'Code' toggle since it replaces Product Code in this PDF
     if (sCode) specHeaders.push(`<th rowspan="2" style="${TH}">LAYOUT<br>CODE</th>`);
     if (sDesc) {
-      specHeaders.push(`<th rowspan="2" style="${TH};width:160px;white-space:normal">DESCRIPTION</th>`);
+      specHeaders.push(`<th rowspan="2" style="${TH}${DESCRIPTION_WIDTH}">DESCRIPTION</th>`);
     }
     if (sPolar) specHeaders.push(`<th rowspan="2" style="${TH}">POLAR</th>`);
     if (sProdImg) specHeaders.push(`<th rowspan="2" style="${TH}">PRODUCT<br>IMAGE</th>`);
@@ -827,12 +832,6 @@ async function allRecsTableHTML(quotation) {
       const item = items[idx];
       rowsHTML += sectionHeading(headings.get(item), baseColCount + activeLabels.length * recColCount);
       const bg = idx % 2 === 0 ? "#ffffff" : "#f7f9fc";
-      const polar = polarB64s[idx]
-        ? `<img src="${polarB64s[idx]}" style="width:44px;height:44px;object-fit:contain;display:block;margin:auto"/>`
-        : "—";
-      const prodImg = productB64s[idx]
-        ? `<img src="${productB64s[idx]}" style="width:44px;height:44px;object-fit:contain;display:block;margin:auto"/>`
-        : "—";
       const unit = item.finalUnit === "METERS" ? "Mtr." : "Nos.";
       const recCells = activeLabels.map(label => {
         const r = (item.recommendations || []).find(r => r.label === label);
@@ -854,16 +853,16 @@ async function allRecsTableHTML(quotation) {
 
         const rateVal = r.rate != null ? (isInc ? rawRate * gstMultTotal : rawRate) : null;
         const amtVal = r.amount != null ? (isInc ? rawAmt * gstMultTotal : rawAmt) : null;
-        const rateTxt = rateVal != null ? fmt(rateVal) : "—";
-        const amtTxt = amtVal != null ? fmt(amtVal) : "—";
+        const rateTxt = formatPrice(rateVal);
+        const amtTxt = formatPrice(amtVal);
 
         let cellHtml = "";
-        if (sQty) cellHtml += `<td style="${TD}text-align:center;font-weight:700;color:#0D1E40">${r.quantity || 0}</td>`;
-        if (sDisc) cellHtml += `<td style="${TD}text-align:center;font-weight:600;color:#0D1E40">${r.discountPercent != null ? r.discountPercent + '%' : '0%'}</td>`;
-        if (sMac) cellHtml += `<td style="${TD}text-align:center">${mac}</td>`;
-        if (sSpace) cellHtml += `<td style="${TD}text-align:center;font-size:7.5px;font-weight:600;color:#0D1E40">${space}</td>`;
-        if (sRate) cellHtml += `<td style="${TD}text-align:right;font-variant-numeric:tabular-nums">${rateTxt}</td>`;
-        if (sAmt) cellHtml += `<td style="${TD}text-align:right;font-weight:700;font-variant-numeric:tabular-nums">${amtTxt}</td>`;
+        if (sQty) cellHtml += `<td style="${recCellStyle}text-align:center;font-weight:700;color:#0D1E40">${r.quantity || 0}</td>`;
+        if (sDisc) cellHtml += `<td style="${recCellStyle}text-align:center;font-weight:600;color:#0D1E40">${r.discountPercent != null ? r.discountPercent + '%' : '0%'}</td>`;
+        if (sMac) cellHtml += `<td style="${recCellStyle}text-align:center">${mac}</td>`;
+        if (sSpace) cellHtml += `<td style="${recCellStyle}text-align:center;font-size:7.5px;font-weight:600;color:#0D1E40">${space}</td>`;
+        if (sRate) cellHtml += `<td style="${priceStyle}">${rateTxt}</td>`;
+        if (sAmt) cellHtml += `<td style="${priceStyle}font-weight:700">${amtTxt}</td>`;
         return cellHtml;
       }).join("");
 
@@ -874,8 +873,8 @@ async function allRecsTableHTML(quotation) {
       if (sDesc) {
         rowHtml += `<td style="${TD}font-size:7px;line-height:1.5;color:#333;min-width:120px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(item.description || "")}</td>`;
       }
-      if (sPolar) rowHtml += `<td style="${TD}text-align:center;padding:3px">${polar}</td>`;
-      if (sProdImg) rowHtml += `<td style="${TD}text-align:center;padding:3px">${prodImg}</td>`;
+      if (sPolar) rowHtml += imageCell(polarB64s[idx], compact ? 44 : 84);
+      if (sProdImg) rowHtml += imageCell(productB64s[idx], compact ? 56 : 100);
       if (sUnit) rowHtml += `<td style="${TD}text-align:center;">${unit}</td>`;
       rowHtml += recCells;
       rowHtml += `</tr>`;
@@ -899,7 +898,7 @@ async function allRecsTableHTML(quotation) {
         if (sMac) cells += `<td style="${TD}background:${def.bg};color:${def.color}"></td>`;
         if (sSpace) cells += `<td style="${TD}background:${def.bg};color:${def.color}"></td>`; // Space Match empty
         if (sRate) cells += `<td style="${TD}background:${def.bg};color:${def.color}"></td>`;
-        if (sAmt) cells += `<td style="${TD}text-align:right;font-weight:700;background:${def.bg};color:${def.color};font-variant-numeric:tabular-nums">${fmt(t[def.key])}</td>`;
+        if (sAmt) cells += `<td style="${priceStyle}font-weight:700;background:${def.bg};color:${def.color}">${formatPrice(t[def.key])}</td>`;
         return cells;
       }).join("");
       tfootHTML += `
@@ -915,15 +914,13 @@ async function allRecsTableHTML(quotation) {
               padding:9px 14px;letter-spacing:1.5px;margin-bottom:0">
     ${banner}
   </div>
-  <div style="overflow-x:auto">
-    <table style="${TABLE_STYLE}">
-      ${theadHTML}
-      <tbody>
-        ${rowsHTML}
-      </tbody>
-      <tfoot>${tfootHTML}</tfoot>
-    </table>
-  </div>
+  <table style="${TABLE_STYLE}">
+    ${theadHTML}
+    <tbody>
+      ${rowsHTML}
+    </tbody>
+    <tfoot>${tfootHTML}</tfoot>
+  </table>
 </div>`;
 
     // ── Recommendation Summary Table ──────────────────────────────────────────
@@ -944,7 +941,7 @@ async function allRecsTableHTML(quotation) {
         const amtVal = isInc ? Number(r.amount) * gstMultTotal : Number(r.amount);
         const amtTxt = fmt(amtVal);
 
-        return `<td style="${TD}text-align:right;font-weight:700;font-variant-numeric:tabular-nums">${amtTxt}</td>`;
+        return `<td style="${TD}${PRICE_STYLE}font-weight:700">${amtTxt}</td>`;
       }).join("");
 
       summaryRows += sectionHeading(headings.get(item), summaryColspan + activeLabels.length);
@@ -1008,7 +1005,7 @@ async function allRecsTableHTML(quotation) {
       <tr>
         ${sSno ? `<th style="${TH}">S.NO</th>` : ""}
         ${sCode ? `<th style="${TH}">PRODUCT<br>CODE</th>` : ""}
-        ${sDesc ? `<th style="${TH}">DESCRIPTION</th>` : ""}
+        ${sDesc ? `<th style="${TH}${DESCRIPTION_WIDTH}">DESCRIPTION</th>` : ""}
         ${addOnsThHTML}
       </tr>
     </thead>
