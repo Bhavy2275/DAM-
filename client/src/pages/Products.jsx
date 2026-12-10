@@ -229,6 +229,12 @@ export default function Products() {
         return true;
     });
 
+    const codePrefix = search.trim().toLowerCase();
+    if (codePrefix) {
+        const startsWithPrefix = product => (product.productCode ?? '').toLowerCase().startsWith(codePrefix);
+        filtered.sort((a, b) => Number(startsWithPrefix(b)) - Number(startsWithPrefix(a)));
+    }
+
     const updateField = (key, val) => setForm(f => ({ ...f, [key]: val }));
     const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
