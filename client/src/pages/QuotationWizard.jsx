@@ -3391,6 +3391,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                                                 <img
 
+                                                                    width={44} height={44} loading="lazy"
                                                                     src={getImageUrl(item.productImageUrl)}
 
                                                                     alt="Product"
@@ -3411,6 +3412,7 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                                                 <img
 
+                                                                    width={44} height={44} loading="lazy"
                                                                     src={getImageUrl(item.polarDiagramUrl)}
 
                                                                     alt="Polar Curve"
