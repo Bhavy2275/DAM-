@@ -14,6 +14,8 @@ $env:DATABASE_URL="postgresql://postgres:$pw@127.0.0.1:55438/postgres"
 $env:CHECKPOINT_DISABLE='1'
 New-Item -ItemType Directory "$a\perf" -Force | Out-Null
 Copy-Item "$PSScriptRoot\*.cjs" "$a\perf" -Force
+git -C $root show 036ce90:server/utils/pdfGenerator.js > "$a\perf\original-pdf.js"
+if($LASTEXITCODE){throw 'Original PDF source unavailable'}
 foreach($dir in 'server\routes','server\utils','client\src'){
   Copy-Item "$root\$dir\*" "$a\$dir" -Recurse -Force
 }
@@ -30,6 +32,10 @@ try {
   Set-Location "$a\server"
   npm.cmd test *> "$a\test"
   Write-Output "Placeholder test exit $LASTEXITCODE"
+  foreach($test in 'assets','trace','pdf-html'){
+    node "../perf/$test.cjs"
+    if($LASTEXITCODE){throw "Failed $test"}
+  }
   $arguments=@()
   if(!$Baseline){$arguments+= "$PSScriptRoot\baseline.json"}
   node ..\perf\measure.cjs @arguments

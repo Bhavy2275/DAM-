@@ -65,7 +65,18 @@ function isAllowedUrl(url) {
   } catch { return false; }
 }
 
-function toBase64(imageUrl) {
+// Keep local reads sequential per document so a large quotation cannot
+// open every file at once. Remote image requests retain their existing flow.
+function createImageLoader() {
+  let pending = Promise.resolve();
+  return imageUrl => {
+    if (!imageUrl || /^https?:/.test(imageUrl)) return toBase64(imageUrl);
+    pending = pending.then(() => toBase64(imageUrl));
+    return pending;
+  };
+}
+
+async function toBase64(imageUrl) {
   if (!imageUrl) return Promise.resolve(null);
 
   // Handle HTTP/HTTPS URLs
@@ -128,14 +139,13 @@ function toBase64(imageUrl) {
   try {
     const rel = imageUrl.startsWith("/") ? imageUrl.slice(1) : imageUrl;
     const full = path.join(__dirname, "..", rel);
-    if (fs.existsSync(full)) {
-      const buf = fs.readFileSync(full);
-      const ext = path.extname(full).slice(1).toLowerCase();
-      const mime = (ext === "jpg" || ext === "jpeg") ? "image/jpeg"
-        : ext === "svg" ? "image/svg+xml" : "image/" + ext;
-      return Promise.resolve("data:" + mime + ";base64," + buf.toString("base64"));
-    }
+    const buf = await fs.promises.readFile(full);
+    const ext = path.extname(full).slice(1).toLowerCase();
+    const mime = (ext === "jpg" || ext === "jpeg") ? "image/jpeg"
+      : ext === "svg" ? "image/svg+xml" : "image/" + ext;
+    return "data:" + mime + ";base64," + buf.toString("base64");
   } catch (e) {
+    if (e.code === "ENOENT" || e.code === "ENOTDIR") return null;
     console.error("toBase64 local error:", e.message);
   }
 
@@ -464,9 +474,10 @@ async function finalTableHTML(quotation, logoB64) {
 
   const grouped = groupSections(items, quotation);
   items = grouped.items;
+  const loadImage = createImageLoader();
   const [polarB64s, productB64s] = await Promise.all([
-    Promise.all(items.map(i => toBase64(i.polarDiagramUrl))),
-    Promise.all(items.map(i => toBase64(i.productImageUrl))),
+    Promise.all(items.map(i => loadImage(i.polarDiagramUrl))),
+    Promise.all(items.map(i => loadImage(i.productImageUrl))),
   ]);
 
   const hCols = parseFields(quotation.customLabels).__hiddenCols || {};
@@ -677,7 +688,13 @@ async function getBrandLogoB64(logoFileName = "pdf_logo.png") {
     path.join(__dirname, "..", "..", "client", "src", "assets", logoFileName), // local dev monorepo
     path.join(__dirname, logoFileName),                               // same dir fallback
   ];
-  let logoPath = candidates.find(p => fs.existsSync(p)) || null;
+  let logoPath = null;
+  for (const candidate of candidates) {
+    if (await fs.promises.access(candidate).then(() => true, () => false)) {
+      logoPath = candidate;
+      break;
+    }
+  }
 
   if (!logoPath) {
     console.warn(`⚠️ [PDF] Logo not found: ${logoFileName}. Tried: ${candidates.join(', ')}`);
@@ -685,7 +702,7 @@ async function getBrandLogoB64(logoFileName = "pdf_logo.png") {
   }
 
   try {
-    const buf = fs.readFileSync(logoPath);
+    const buf = await fs.promises.readFile(logoPath);
     const ext = path.extname(logoPath).toLowerCase();
     const mimeType = ext === '.png' ? 'image/png' : ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : 'image/png';
     cachedLogoB64[logoFileName] = `data:${mimeType};base64,` + buf.toString("base64");
@@ -743,8 +760,9 @@ async function allRecsTableHTML(quotation) {
     return { label, sum: displaySum, ...splitGst(residualGst), total: displaySum + residualGst };
   });
 
-  const polarB64s = await Promise.all(items.map(i => toBase64(i.polarDiagramUrl)));
-  const productB64s = await Promise.all(items.map(i => toBase64(i.productImageUrl)));
+  const loadImage = createImageLoader();
+  const polarB64s = await Promise.all(items.map(i => loadImage(i.polarDiagramUrl)));
+  const productB64s = await Promise.all(items.map(i => loadImage(i.productImageUrl)));
   const banner = esc(quotation.projectName || "") + " \u2014 " + esc(quotation.city || "") + " \u2014 LIGHTING QUOTATION";
 
   // Brand names for header row

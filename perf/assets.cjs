@@ -11,7 +11,7 @@ console.log('wizard images, sized lazy images:',images.length,images.filter(x=>x
 let sync=0,asyncReads=0
 const io={...fs,readFileSync(...args){sync++;return fs.readFileSync(...args)},
   promises:{...fs.promises,readFile(...args){asyncReads++;return fs.promises.readFile(...args)}}}
-const helpers=new Function('require','module','__dirname',src+'\nreturn {toBase64,getBrandLogoB64}')(x=>x==='fs'?io:req(x),{},path.dirname(file))
+const helpers=new Function('require','module','__dirname',src+'\nreturn {toBase64:createImageLoader(),getBrandLogoB64}')(x=>x==='fs'?io:req(x),{},path.dirname(file))
 async function run(){
   const expected='data:image/png;base64,'+fs.readFileSync(path.resolve(path.dirname(file),'../assets/logo.png')).toString('base64')
   const results=await Promise.all(Array.from({length:20},()=>helpers.toBase64('/assets/logo.png')))
