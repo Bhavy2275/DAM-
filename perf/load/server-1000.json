@@ -1,0 +1,651 @@
+{
+  "n": 1000,
+  "exit": 0,
+  "reason": "",
+  "duration": 117.911,
+  "base": {
+    "rss": 87.4,
+    "heapUsed": 23.7,
+    "external": 2.9
+  },
+  "end": {
+    "rss": 126.9,
+    "heapUsed": 35.8,
+    "external": 4.4
+  },
+  "idle": {
+    "rss": 126.9,
+    "heapUsed": 35.8,
+    "external": 4.4
+  },
+  "gc": {
+    "rss": 121.3,
+    "heapUsed": 22.6,
+    "external": 3
+  },
+  "peak": 9,
+  "completed": 1327,
+  "statuses": {
+    "200": 1327
+  },
+  "dbCPU": 6.89,
+  "appCPU": 32.8,
+  "paths": {
+    "POST /api/auth/login": {
+      "count": 1,
+      "p50": 210.17,
+      "p95": 210.17,
+      "p99": 210.17
+    },
+    "PUT /api/clients/c1": {
+      "count": 1,
+      "p50": 34.91,
+      "p95": 34.91,
+      "p99": 34.91
+    },
+    "GET /api/clients": {
+      "count": 266,
+      "p50": 30.86,
+      "p95": 57.98,
+      "p99": 82.55
+    },
+    "GET /api/quotations/q1": {
+      "count": 265,
+      "p50": 18.57,
+      "p95": 48.27,
+      "p99": 157.28
+    },
+    "GET /api/quotations": {
+      "count": 265,
+      "p50": 108.48,
+      "p95": 161.99,
+      "p99": 211.4
+    },
+    "GET /api/products search": {
+      "count": 265,
+      "p50": 10.26,
+      "p95": 25.5,
+      "p99": 40.75
+    },
+    "GET /api/clients search": {
+      "count": 264,
+      "p50": 10.87,
+      "p95": 31.36,
+      "p99": 160.02
+    }
+  },
+  "samples": [
+    {
+      "sec": 1,
+      "rss": 97.9,
+      "heapUsed": 34.1,
+      "external": 3.7,
+      "connections": 1,
+      "busy": 0,
+      "active": 0,
+      "completed": 7,
+      "freeMiB": 1168
+    },
+    {
+      "sec": 3,
+      "rss": 112.4,
+      "heapUsed": 25.8,
+      "external": 3.3,
+      "connections": 2,
+      "busy": 0,
+      "active": 1,
+      "completed": 31,
+      "freeMiB": 1122
+    },
+    {
+      "sec": 5,
+      "rss": 114.8,
+      "heapUsed": 30.7,
+      "external": 3.8,
+      "connections": 2,
+      "busy": 0,
+      "active": 0,
+      "completed": 56,
+      "freeMiB": 1144
+    },
+    {
+      "sec": 7,
+      "rss": 118.4,
+      "heapUsed": 38.9,
+      "external": 4.6,
+      "connections": 2,
+      "busy": 0,
+      "active": 1,
+      "completed": 80,
+      "freeMiB": 1141
+    },
+    {
+      "sec": 9,
+      "rss": 116,
+      "heapUsed": 25.2,
+      "external": 5.2,
+      "connections": 2,
+      "busy": 0,
+      "active": 1,
+      "completed": 104,
+      "freeMiB": 1157
+    },
+    {
+      "sec": 11,
+      "rss": 120.3,
+      "heapUsed": 36.8,
+      "external": 4.4,
+      "connections": 2,
+      "busy": 0,
+      "active": 1,
+      "completed": 129,
+      "freeMiB": 1156
+    },
+    {
+      "sec": 13,
+      "rss": 115.1,
+      "heapUsed": 25.5,
+      "external": 5.2,
+      "connections": 2,
+      "busy": 0,
+      "active": 0,
+      "completed": 154,
+      "freeMiB": 1129
+    },
+    {
+      "sec": 15,
+      "rss": 117.3,
+      "heapUsed": 26.9,
+      "external": 3.3,
+      "connections": 2,
+      "busy": 0,
+      "active": 1,
+      "completed": 178,
+      "freeMiB": 1154
+    },
+    {
+      "sec": 17,
+      "rss": 122.9,
+      "heapUsed": 35.6,
+      "external": 4.3,
+      "connections": 2,
+      "busy": 0,
+      "active": 1,
+      "completed": 202,
+      "freeMiB": 1068
+    },
+    {
+      "sec": 19,
+      "rss": 123.1,
+      "heapUsed": 41.3,
+      "external": 4.8,
+      "connections": 2,
+      "busy": 0,
+      "active": 0,
+      "completed": 228,
+      "freeMiB": 1085
+    },
+    {
+      "sec": 21,
+      "rss": 120.2,
+      "heapUsed": 31.4,
+      "external": 3.5,
+      "connections": 2,
+      "busy": 0,
+      "active": 0,
+      "completed": 252,
+      "freeMiB": 1026
+    },
+    {
+      "sec": 23,
+      "rss": 121.1,
+      "heapUsed": 38,
+      "external": 4.2,
+      "connections": 2,
+      "busy": 0,
+      "active": 0,
+      "completed": 277,
+      "freeMiB": 841
+    },
+    {
+      "sec": 25,
+      "rss": 117.7,
+      "heapUsed": 28,
+      "external": 5.2,
+      "connections": 2,
+      "busy": 0,
+      "active": 1,
+      "completed": 301,
+      "freeMiB": 834
+    },
+    {
+      "sec": 27,
+      "rss": 119.8,
+      "heapUsed": 29.5,
+      "external": 3.3,
+      "connections": 2,
+      "busy": 0,
+      "active": 0,
+      "completed": 326,
+      "freeMiB": 813
+    },
+    {
+      "sec": 30,
+      "rss": 126.2,
+      "heapUsed": 42.1,
+      "external": 4.7,
+      "connections": 3,
+      "busy": 0,
+      "active": 1,
+      "completed": 351,
+      "freeMiB": 852
+    },
+    {
+      "sec": 33,
+      "rss": 120.3,
+      "heapUsed": 29.2,
+      "external": 5,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 388,
+      "freeMiB": 819
+    },
+    {
+      "sec": 36,
+      "rss": 130.6,
+      "heapUsed": 45.3,
+      "external": 5,
+      "connections": 3,
+      "busy": 0,
+      "active": 1,
+      "completed": 424,
+      "freeMiB": 767
+    },
+    {
+      "sec": 39,
+      "rss": 131.2,
+      "heapUsed": 45.2,
+      "external": 4.9,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 461,
+      "freeMiB": 762
+    },
+    {
+      "sec": 42,
+      "rss": 127.3,
+      "heapUsed": 31.5,
+      "external": 3.3,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 498,
+      "freeMiB": 749
+    },
+    {
+      "sec": 45,
+      "rss": 130.2,
+      "heapUsed": 40.9,
+      "external": 4.3,
+      "connections": 3,
+      "busy": 0,
+      "active": 1,
+      "completed": 534,
+      "freeMiB": 718
+    },
+    {
+      "sec": 48,
+      "rss": 130.2,
+      "heapUsed": 35.8,
+      "external": 3.7,
+      "connections": 3,
+      "busy": 0,
+      "active": 1,
+      "completed": 571,
+      "freeMiB": 724
+    },
+    {
+      "sec": 51,
+      "rss": 130.3,
+      "heapUsed": 32,
+      "external": 5.6,
+      "connections": 3,
+      "busy": 0,
+      "active": 1,
+      "completed": 608,
+      "freeMiB": 709
+    },
+    {
+      "sec": 54,
+      "rss": 130.4,
+      "heapUsed": 33.1,
+      "external": 3.4,
+      "connections": 3,
+      "busy": 0,
+      "active": 1,
+      "completed": 645,
+      "freeMiB": 665
+    },
+    {
+      "sec": 57,
+      "rss": 125.4,
+      "heapUsed": 33.6,
+      "external": 3.4,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 682,
+      "freeMiB": 600
+    },
+    {
+      "sec": 60,
+      "rss": 134.1,
+      "heapUsed": 38.8,
+      "external": 4,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 719,
+      "freeMiB": 793
+    },
+    {
+      "sec": 63,
+      "rss": 133,
+      "heapUsed": 38.5,
+      "external": 3.9,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 756,
+      "freeMiB": 692
+    },
+    {
+      "sec": 66,
+      "rss": 135.8,
+      "heapUsed": 36.4,
+      "external": 3.7,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 793,
+      "freeMiB": 671
+    },
+    {
+      "sec": 69,
+      "rss": 145.8,
+      "heapUsed": 41.1,
+      "external": 4.1,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 830,
+      "freeMiB": 666
+    },
+    {
+      "sec": 72,
+      "rss": 161,
+      "heapUsed": 35.2,
+      "external": 7.6,
+      "connections": 3,
+      "busy": 0,
+      "active": 1,
+      "completed": 866,
+      "freeMiB": 792
+    },
+    {
+      "sec": 74,
+      "rss": 168.6,
+      "heapUsed": 65.5,
+      "external": 7,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 891,
+      "freeMiB": 1183
+    },
+    {
+      "sec": 76,
+      "rss": 164.7,
+      "heapUsed": 55.2,
+      "external": 5.5,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 916,
+      "freeMiB": 1187
+    },
+    {
+      "sec": 78,
+      "rss": 162.5,
+      "heapUsed": 47.4,
+      "external": 4.7,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 940,
+      "freeMiB": 1174
+    },
+    {
+      "sec": 80,
+      "rss": 169.7,
+      "heapUsed": 68.8,
+      "external": 7.2,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 965,
+      "freeMiB": 1113
+    },
+    {
+      "sec": 82,
+      "rss": 167.8,
+      "heapUsed": 58.7,
+      "external": 6,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 989,
+      "freeMiB": 1019
+    },
+    {
+      "sec": 84,
+      "rss": 154.7,
+      "heapUsed": 37.8,
+      "external": 7.4,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 1003,
+      "freeMiB": 1255
+    },
+    {
+      "sec": 86,
+      "rss": 156.4,
+      "heapUsed": 40.1,
+      "external": 3.8,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 1008,
+      "freeMiB": 1255
+    },
+    {
+      "sec": 88,
+      "rss": 164.4,
+      "heapUsed": 49.2,
+      "external": 4.7,
+      "connections": 3,
+      "busy": 0,
+      "active": 0,
+      "completed": 1017,
+      "freeMiB": 1246
+    },
+    {
+      "sec": 90,
+      "rss": 165.3,
+      "heapUsed": 46.6,
+      "external": 4.4,
+      "connections": 4,
+      "busy": 0,
+      "active": 0,
+      "completed": 1044,
+      "freeMiB": 1300
+    },
+    {
+      "sec": 92,
+      "rss": 172.4,
+      "heapUsed": 69.3,
+      "external": 7.1,
+      "connections": 4,
+      "busy": 0,
+      "active": 0,
+      "completed": 1066,
+      "freeMiB": 1264
+    },
+    {
+      "sec": 94,
+      "rss": 166.3,
+      "heapUsed": 49.5,
+      "external": 4.6,
+      "connections": 4,
+      "busy": 0,
+      "active": 0,
+      "completed": 1084,
+      "freeMiB": 1260
+    },
+    {
+      "sec": 96,
+      "rss": 169.9,
+      "heapUsed": 62,
+      "external": 6.1,
+      "connections": 4,
+      "busy": 0,
+      "active": 1,
+      "completed": 1101,
+      "freeMiB": 1232
+    },
+    {
+      "sec": 98,
+      "rss": 168.4,
+      "heapUsed": 54.2,
+      "external": 5.4,
+      "connections": 4,
+      "busy": 0,
+      "active": 1,
+      "completed": 1127,
+      "freeMiB": 1300
+    },
+    {
+      "sec": 100,
+      "rss": 169.5,
+      "heapUsed": 54.2,
+      "external": 5.2,
+      "connections": 4,
+      "busy": 0,
+      "active": 0,
+      "completed": 1152,
+      "freeMiB": 1309
+    },
+    {
+      "sec": 102,
+      "rss": 158.6,
+      "heapUsed": 39.5,
+      "external": 3.6,
+      "connections": 4,
+      "busy": 0,
+      "active": 1,
+      "completed": 1173,
+      "freeMiB": 1285
+    },
+    {
+      "sec": 104,
+      "rss": 168.7,
+      "heapUsed": 56.2,
+      "external": 5.5,
+      "connections": 4,
+      "busy": 0,
+      "active": 0,
+      "completed": 1196,
+      "freeMiB": 1276
+    },
+    {
+      "sec": 106,
+      "rss": 104.2,
+      "heapUsed": 23.3,
+      "external": 3.4,
+      "connections": 4,
+      "busy": 0,
+      "active": 0,
+      "completed": 1212,
+      "freeMiB": 1378
+    },
+    {
+      "sec": 108,
+      "rss": 110.7,
+      "heapUsed": 24,
+      "external": 4,
+      "connections": 4,
+      "busy": 1,
+      "active": 2,
+      "completed": 1233,
+      "freeMiB": 1363
+    },
+    {
+      "sec": 110,
+      "rss": 121.5,
+      "heapUsed": 32.6,
+      "external": 4,
+      "connections": 9,
+      "busy": 0,
+      "active": 1,
+      "completed": 1272,
+      "freeMiB": 1345
+    },
+    {
+      "sec": 112,
+      "rss": 119.5,
+      "heapUsed": 29.4,
+      "external": 3.8,
+      "connections": 9,
+      "busy": 0,
+      "active": 1,
+      "completed": 1291,
+      "freeMiB": 1340
+    },
+    {
+      "sec": 114,
+      "rss": 126.6,
+      "heapUsed": 34.2,
+      "external": 4.2,
+      "connections": 9,
+      "busy": 0,
+      "active": 0,
+      "completed": 1323,
+      "freeMiB": 1332
+    },
+    {
+      "sec": 116,
+      "rss": 126.9,
+      "heapUsed": 35.5,
+      "external": 4.4,
+      "connections": 9,
+      "busy": 0,
+      "active": 0,
+      "completed": 1327,
+      "freeMiB": 1353
+    },
+    {
+      "sec": 118,
+      "rss": 126.9,
+      "heapUsed": 35.7,
+      "external": 4.4,
+      "connections": 9,
+      "busy": 0,
+      "active": 0,
+      "completed": 1327,
+      "freeMiB": 1555
+    }
+  ]
+}

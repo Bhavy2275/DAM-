@@ -1,0 +1,239 @@
+{
+  "n": 500,
+  "exit": 108,
+  "reason": "local rate limit",
+  "duration": 26.862,
+  "base": {
+    "rss": 87.4,
+    "heapUsed": 23.7,
+    "external": 2.9
+  },
+  "end": {
+    "rss": 177.9,
+    "heapUsed": 63.6,
+    "external": 7
+  },
+  "idle": {
+    "rss": 177.9,
+    "heapUsed": 63.6,
+    "external": 7
+  },
+  "longIdle": {
+    "rss": 96.1,
+    "heapUsed": 22.6,
+    "external": 3
+  },
+  "gc": {
+    "rss": 96.1,
+    "heapUsed": 22.6,
+    "external": 3
+  },
+  "peak": 11,
+  "completed": 1002,
+  "statuses": {
+    "200": 1000,
+    "429": 2
+  },
+  "dbCPU": 23.76,
+  "appCPU": 111.22,
+  "paths": {
+    "POST /api/auth/login": {
+      "count": 1,
+      "p50": 181.43,
+      "p95": 181.43,
+      "p99": 181.43
+    },
+    "PUT /api/clients/c1": {
+      "count": 1,
+      "p50": 25.25,
+      "p95": 25.25,
+      "p99": 25.25
+    },
+    "GET /api/clients": {
+      "count": 201,
+      "p50": 35.28,
+      "p95": 74.68,
+      "p99": 121
+    },
+    "GET /api/quotations": {
+      "count": 200,
+      "p50": 119.28,
+      "p95": 179.71,
+      "p99": 218.22
+    },
+    "GET /api/clients search": {
+      "count": 198,
+      "p50": 11.79,
+      "p95": 47.66,
+      "p99": 84.44
+    },
+    "GET /api/quotations/q1": {
+      "count": 201,
+      "p50": 20.38,
+      "p95": 49.62,
+      "p99": 80.48
+    },
+    "GET /api/products search": {
+      "count": 200,
+      "p50": 10.72,
+      "p95": 44.65,
+      "p99": 80.08
+    }
+  },
+  "samples": [
+    {
+      "sec": 1,
+      "rss": 102.5,
+      "heapUsed": 29.1,
+      "external": 3.7,
+      "connections": 3,
+      "busy": 0,
+      "active": 1,
+      "completed": 16,
+      "freeMiB": 1458
+    },
+    {
+      "sec": 3,
+      "rss": 113.4,
+      "heapUsed": 24,
+      "external": 5.1,
+      "connections": 3,
+      "busy": 1,
+      "active": 2,
+      "completed": 65,
+      "freeMiB": 1356
+    },
+    {
+      "sec": 5,
+      "rss": 113.7,
+      "heapUsed": 24.7,
+      "external": 4.9,
+      "connections": 3,
+      "busy": 0,
+      "active": 1,
+      "completed": 116,
+      "freeMiB": 1339
+    },
+    {
+      "sec": 7,
+      "rss": 121.5,
+      "heapUsed": 36.4,
+      "external": 4.6,
+      "connections": 3,
+      "busy": 1,
+      "active": 2,
+      "completed": 165,
+      "freeMiB": 1292
+    },
+    {
+      "sec": 9,
+      "rss": 118.9,
+      "heapUsed": 29.1,
+      "external": 3.5,
+      "connections": 3,
+      "busy": 1,
+      "active": 1,
+      "completed": 216,
+      "freeMiB": 1249
+    },
+    {
+      "sec": 11,
+      "rss": 119.7,
+      "heapUsed": 28.3,
+      "external": 3.6,
+      "connections": 3,
+      "busy": 0,
+      "active": 1,
+      "completed": 269,
+      "freeMiB": 1174
+    },
+    {
+      "sec": 13,
+      "rss": 126.1,
+      "heapUsed": 29.1,
+      "external": 3.6,
+      "connections": 7,
+      "busy": 0,
+      "active": 5,
+      "completed": 360,
+      "freeMiB": 1066
+    },
+    {
+      "sec": 15,
+      "rss": 134.5,
+      "heapUsed": 42.6,
+      "external": 5,
+      "connections": 10,
+      "busy": 0,
+      "active": 1,
+      "completed": 463,
+      "freeMiB": 1063
+    },
+    {
+      "sec": 17,
+      "rss": 139.9,
+      "heapUsed": 28.9,
+      "external": 3.3,
+      "connections": 10,
+      "busy": 1,
+      "active": 3,
+      "completed": 564,
+      "freeMiB": 1026
+    },
+    {
+      "sec": 19,
+      "rss": 144.4,
+      "heapUsed": 44.5,
+      "external": 5.1,
+      "connections": 10,
+      "busy": 0,
+      "active": 1,
+      "completed": 666,
+      "freeMiB": 1007
+    },
+    {
+      "sec": 21,
+      "rss": 170.2,
+      "heapUsed": 61,
+      "external": 6.9,
+      "connections": 10,
+      "busy": 0,
+      "active": 1,
+      "completed": 757,
+      "freeMiB": 930
+    },
+    {
+      "sec": 23,
+      "rss": 159.8,
+      "heapUsed": 34.2,
+      "external": 3.9,
+      "connections": 10,
+      "busy": 0,
+      "active": 2,
+      "completed": 836,
+      "freeMiB": 932
+    },
+    {
+      "sec": 25,
+      "rss": 171.2,
+      "heapUsed": 61.3,
+      "external": 6.9,
+      "connections": 10,
+      "busy": 0,
+      "active": 1,
+      "completed": 934,
+      "freeMiB": 935
+    },
+    {
+      "sec": 27,
+      "rss": 177.9,
+      "heapUsed": 63.5,
+      "external": 7,
+      "connections": 10,
+      "busy": 0,
+      "active": 0,
+      "completed": 1002,
+      "freeMiB": 1061
+    }
+  ]
+}
