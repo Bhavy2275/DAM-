@@ -79,7 +79,7 @@ async function main() {
   // Compare search results with the original JS predicate on the same rows.
   for(const [type,fields] of [['products',['productCode','description','layoutCode']],['clients',['fullName','companyName','city','emailId']]]){
     const all=await (await fetch(base+type,{headers})).json()
-    for(const term of ['1999','499','p12','Demo 2','%1','_1','\\1','K1','CITY','İ','0','1 2']){
+    for(const term of ['1999','499','p12','Demo 2','%199','_199','\\199','K199','CITY','İ','0','1 2','100','Light 199','DEMO 499','p1999']){
       const result=await fetch(base+type+'?search='+encodeURIComponent(term),{headers})
       assert.equal(result.status,200)
       const expected=all.filter(x=>fields.some(f=>(x[f]||'').toLowerCase().includes(term.toLowerCase())))

@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const prisma = require('../lib/prisma');
+const searchCandidates = require('../utils/searchCandidates');
 const { authenticate } = require('../middleware/auth');
 const { requireRole } = require('../middleware/role');
 const { z } = require('zod');
@@ -87,8 +88,10 @@ function buildData(body, files) {
 router.get('/', async (req, res) => {
     try {
         const { search, bodyColour, reflectorColour, cct, beamAngle, cri } = req.query;
-        let products = await prisma.product.findMany({ orderBy: { productCode: 'asc' } });
-        products = products.map(serializeProduct);
+        let products = await prisma.product.findMany({
+            where: searchCandidates(search, ['productCode', 'description', 'layoutCode']),
+            orderBy: { productCode: 'asc' }
+        });
 
         if (search) {
             const s = search.toLowerCase();
@@ -98,6 +101,7 @@ router.get('/', async (req, res) => {
                 (p.layoutCode || '').toLowerCase().includes(s)
             );
         }
+        products = products.map(serializeProduct);
         if (bodyColour)      products = products.filter(p => p.bodyColours.includes(bodyColour));
         if (reflectorColour) products = products.filter(p => p.reflectorColours.includes(reflectorColour));
         if (cct)             products = products.filter(p => p.colourTemps.includes(cct));

@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const prisma = require('../lib/prisma');
+const searchCandidates = require('../utils/searchCandidates');
 const { authenticate } = require('../middleware/auth');
 const { requireRole } = require('../middleware/role');
 const { z } = require('zod');
@@ -27,12 +28,20 @@ router.use(authenticate);
 router.get('/', async (req, res) => {
     try {
         const { search } = req.query;
-        let clients = await prisma.client.findMany({
+        const where = searchCandidates(search, ['fullName', 'companyName', 'city', 'emailId']);
+        const options = {
             include: {
                 _count: { select: { quotations: true /*, payments: true */ } }
             },
             orderBy: { createdAt: 'desc' }
-        });
+        };
+        let clients = await prisma.client.findMany({ ...options, where });
+        // A different query plan can reorder equal timestamps. Preserve the
+        // original full-list ordering for these ambiguous cases.
+        if (where && clients.some((row, i) => i > 0 &&
+            row.createdAt.getTime() === clients[i - 1].createdAt.getTime())) {
+            clients = await prisma.client.findMany(options);
+        }
         if (search) {
             const s = search.toLowerCase();
             clients = clients.filter(c =>
