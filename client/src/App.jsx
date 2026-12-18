@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
@@ -7,12 +8,13 @@ import TopBar from './components/TopBar';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Quotations from './pages/Quotations';
-import QuotationWizard from './pages/QuotationWizard';
 import QuotationDetail from './pages/QuotationDetail';
 import Clients from './pages/Clients';
 import ClientDetail from './pages/ClientDetail';
-import Settings from './pages/Settings';
 import Products from './pages/Products';
+
+const QuotationWizard = lazy(() => import('./pages/QuotationWizard'));
+const Settings = lazy(() => import('./pages/Settings'));
 
 function AnimatedRoutes() {
   const location = useLocation();
@@ -27,7 +29,9 @@ function AnimatedRoutes() {
         transition={{ duration: 0.25, ease: 'easeOut' }}
         style={{ minHeight: '100%' }}
       >
-        <Outlet />
+        <Suspense fallback={<p role="status">Loading...</p>}>
+          <Outlet />
+        </Suspense>
       </motion.div>
     </AnimatePresence>
   );
