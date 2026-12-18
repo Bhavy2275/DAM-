@@ -1,0 +1,162 @@
+{
+  "api": {
+    "products": {
+      "bytes": 819781,
+      "queries": 2,
+      "sha256": "2068f146b814b50b2ac9cf9f45dc64977fff70e4d7754a4a674c927996321dfd",
+      "rows": 2000,
+      "samples": 32,
+      "p50": 107.08,
+      "p95": 187.3,
+      "p99": 213.79
+    },
+    "products?search=P1999": {
+      "bytes": 412,
+      "queries": 2,
+      "sha256": "4d85a5c13f098137f464e531657889762af83e6e6879c4b5a7dc0b5fbcd8d4af",
+      "rows": 1,
+      "samples": 32,
+      "p50": 80.94,
+      "p95": 114.33,
+      "p99": 157.37
+    },
+    "clients": {
+      "bytes": 160281,
+      "queries": 2,
+      "sha256": "45f25a75060b6b489ff2cadde4c84de014c0db3bfbb40d533658caef5cbb0c82",
+      "rows": 500,
+      "samples": 32,
+      "p50": 27.2,
+      "p95": 36.67,
+      "p99": 38.49
+    },
+    "clients?search=499": {
+      "bytes": 322,
+      "queries": 2,
+      "sha256": "edeee4bd6689eb5fcf726d0f2bc9e88a1abe01cffcef5835d7795f2cba4acb4e",
+      "rows": 1,
+      "samples": 32,
+      "p50": 24.18,
+      "p95": 33.42,
+      "p99": 35.43
+    },
+    "quotations": {
+      "bytes": 427341,
+      "queries": 3,
+      "sha256": "41efa7c8c1de794b1761e10a09ba35eb3c10314af78bbd7dbcebc5e1b1e3b868",
+      "rows": 1000,
+      "samples": 32,
+      "p50": 94.14,
+      "p95": 122.81,
+      "p99": 125.57
+    },
+    "dashboard/stats": {
+      "bytes": 1959,
+      "queries": 4,
+      "sha256": "1acebdd44e242cc5b1f6b776a021414c250590dfc75624fe2d02ccbddf5e1cdd",
+      "samples": 32,
+      "p50": 81.38,
+      "p95": 108.99,
+      "p99": 125.16
+    },
+    "quotations/q1": {
+      "bytes": 11292,
+      "queries": 5,
+      "sha256": "62d37d28e98ae77d82c63323a2647fede4c6d5a882aba59b6d1546b17c5bbabf",
+      "samples": 32,
+      "p50": 22.91,
+      "p95": 37.97,
+      "p99": 39.29
+    }
+  },
+  "plans": [
+    {
+      "path": "products?search=P1999",
+      "table": "Product",
+      "scan": "Seq Scan",
+      "rows": 2000,
+      "removed": 0,
+      "hits": 35,
+      "ms": 5.589
+    },
+    {
+      "path": "clients?search=499",
+      "table": "Client",
+      "scan": "Seq Scan",
+      "rows": 500,
+      "removed": 0,
+      "hits": 7,
+      "ms": 2.029
+    },
+    {
+      "path": "clients?search=499",
+      "table": "Quotation",
+      "scan": "Seq Scan",
+      "rows": 1000,
+      "removed": 0,
+      "hits": 17,
+      "ms": 2.029
+    },
+    {
+      "path": "quotations/q1",
+      "table": "Quotation",
+      "scan": "Index Scan",
+      "rows": 1,
+      "removed": 0,
+      "hits": 3,
+      "ms": 0.139
+    },
+    {
+      "path": "quotations/q1",
+      "table": "Client",
+      "scan": "Index Scan",
+      "rows": 1,
+      "removed": 0,
+      "hits": 3,
+      "ms": 0.1
+    },
+    {
+      "path": "quotations/q1",
+      "table": "QuotationItem",
+      "scan": "Seq Scan",
+      "rows": 10,
+      "removed": 9990,
+      "hits": 124,
+      "ms": 1.26
+    },
+    {
+      "path": "quotations/q1",
+      "table": "ItemRecommendation",
+      "scan": "Seq Scan",
+      "rows": 10,
+      "removed": 9990,
+      "hits": 182,
+      "ms": 1.879
+    }
+  ],
+  "elapsedMs": 15060,
+  "peakRSS": 169410560,
+  "cpuPercent": 83.94,
+  "assets": [
+    {
+      "name": "index-CTxMYVOZ.css",
+      "bytes": 28861,
+      "gzip": 7200,
+      "initial": true
+    },
+    {
+      "name": "index-DMImGXOo.js",
+      "bytes": 1256234,
+      "gzip": 384582,
+      "initial": true
+    },
+    {
+      "name": "logo-qRSAeupY.png",
+      "bytes": 36016,
+      "gzip": 31725,
+      "initial": false
+    }
+  ],
+  "initialBytes": 1285557,
+  "initialGzip": 392078
+}
