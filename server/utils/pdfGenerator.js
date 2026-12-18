@@ -392,7 +392,7 @@ function termsAndBankHTML(quotation, settings) {
     ["Bank Name", esc(s.bankName || "")],
     ["Account Number", esc(s.accountNumber || "")],
     ["IFSC Code", esc(s.ifscCode || "")],
-    ["Address", esc(s.address || "")],
+    ["Address", esc(s.bankAddress || s.address || "")],
     ["GST", esc(s.gstNumber || "")],
     ["Contact No", s.phone || ""],
   ].map(([k, v]) => `
@@ -1050,26 +1050,22 @@ async function generatePDF(quotation, settings, mode) {
   const logoHeight = isLightsGallery ? 380 : 100;
   const logoB64 = await getBrandLogoB64(logoFileName);
 
-  // ── Light Gallery: all details are permanently hardcoded, not editable ──
-  const LIGHTS_GALLERY = {
-    companyName: "Lights Gallery",
-    phone: "8935081100",
-    email: "lightsgallerydhruv@gmail.com",
-    website: "https://lightsgallery.in/",
-    // Pre-formatted HTML address (two offices) — bypasses comma-split logic
-    addrHtml:
-      "<b>H.O.:</b> 120/500-8A, Lajpat Nagar, Kanpur (UP) 208005<br>" +
-      "<b>Branch:</b> 1, Station Road, Vidhan Sabha Marg, Hussainganj Crossing, Lucknow (UP) 226001",
-    // Bank details — permanently hardcoded
-    accountName: "Lights Gallery",
-    bankName: "State Bank of India, Naveen Market Kanpur",
-    accountNumber: "31993317042",
-    ifscCode: "SBIN0005307",
-    address: "120/500-8A, Lajpat Nagar, Kanpur (UP) 208005",
-  };
-
-  const effectiveSettings = isLightsGallery
-    ? { ...settings, ...LIGHTS_GALLERY }
+  const effectiveSettings = isLightsGallery && settings
+    ? {
+        ...settings,
+        companyName: settings.lightCompanyName || "Lights Gallery",
+        address: settings.lightAddress || "",
+        phone: settings.lightPhone || "",
+        email: settings.lightEmail || "",
+        website: settings.lightWebsite || "",
+        gstNumber: settings.lightGstNumber || "",
+        bankName: settings.lightBankName || "",
+        accountName: settings.lightAccountName || "",
+        accountNumber: settings.lightAccountNumber || "",
+        ifscCode: settings.lightIfscCode || "",
+        bankAddress: settings.lightBankAddress || "",
+        defaultTerms: settings.lightDefaultTerms || "",
+      }
     : settings;
 
   const cover = coverHTML(quotation, effectiveSettings, logoB64, logoHeight);

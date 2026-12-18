@@ -7,16 +7,46 @@ import { fadeUp, staggerContainer, modalOverlay, modalContent } from '../lib/ani
 import { useAuth } from '../hooks/useAuth';
 
 const TABS = [
-    { key: 'company', label: 'Company Info', icon: Building },
-    { key: 'bank', label: 'Bank Details', icon: Landmark },
-    { key: 'terms', label: 'Terms & Conditions', icon: FileText },
+    { key: 'dam', label: 'DAM Company', icon: Building },
+    { key: 'light', label: 'Light Company', icon: Building },
     { key: 'users', label: 'User Management', icon: Users },
 ];
+
+const COMPANY_FIELDS = {
+    dam: {
+        title: 'DAM Company Settings',
+        company: [
+            { key: 'companyName', label: 'Company Name' }, { key: 'gstNumber', label: 'GST Number' },
+            { key: 'address', label: 'Address' }, { key: 'phone', label: 'Phone' },
+            { key: 'email', label: 'Email' }, { key: 'website', label: 'Website' },
+        ],
+        bank: [
+            { key: 'accountName', label: 'Account Name' }, { key: 'bankName', label: 'Bank Name' },
+            { key: 'accountNumber', label: 'Account Number' }, { key: 'ifscCode', label: 'IFSC Code' },
+            { key: 'bankAddress', label: 'Bank Address' },
+        ],
+        terms: 'defaultTerms',
+    },
+    light: {
+        title: 'Light Company Settings',
+        company: [
+            { key: 'lightCompanyName', label: 'Company Name' }, { key: 'lightGstNumber', label: 'GST Number' },
+            { key: 'lightAddress', label: 'Address' }, { key: 'lightPhone', label: 'Phone' },
+            { key: 'lightEmail', label: 'Email' }, { key: 'lightWebsite', label: 'Website' },
+        ],
+        bank: [
+            { key: 'lightAccountName', label: 'Account Name' }, { key: 'lightBankName', label: 'Bank Name' },
+            { key: 'lightAccountNumber', label: 'Account Number' }, { key: 'lightIfscCode', label: 'IFSC Code' },
+            { key: 'lightBankAddress', label: 'Bank Address' },
+        ],
+        terms: 'lightDefaultTerms',
+    },
+};
 
 export default function Settings() {
     const { user } = useAuth();
     const filteredTabs = TABS.filter(tab => tab.key !== 'users' || user?.role === 'ADMIN');
-    const [activeTab, setActiveTab] = useState('company');
+    const [activeTab, setActiveTab] = useState('dam');
     const [settings, setSettings] = useState(null);
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -34,8 +64,22 @@ export default function Settings() {
     const loadUsers = async () => { try { const { data } = await api.get('/users'); setUsers(data); } catch (e) { } };
 
     const handleSave = async () => {
-        try { await api.put('/settings', settings); toast.success('Settings saved'); }
-        catch (err) { toast.error('Failed to save'); }
+        try {
+            const { data } = await api.put('/settings', settings);
+            const fieldsToConfirm = profile
+                ? [...profile.company, ...profile.bank].map(field => field.key).concat(profile.terms)
+                : [];
+            if (activeTab === 'dam') fieldsToConfirm.push('defaultGst');
+            const notPersisted = fieldsToConfirm.some(key => data?.[key] !== settings[key]);
+            if (notPersisted) {
+                toast.error('The server did not save all fields. Redeploy the latest backend, then save again.');
+                return;
+            }
+            setSettings(data);
+            toast.success('Settings saved');
+        } catch (err) {
+            toast.error(err.response?.data?.error || 'Failed to save settings. Check the database schema and try again.');
+        }
     };
 
     const handleInvite = async () => {
@@ -76,6 +120,8 @@ export default function Settings() {
             toast.error('Failed to download backup');
         }
     };
+
+    const profile = COMPANY_FIELDS[activeTab];
 
     if (loading) return <div style={{ padding: 32 }}><div className="skeleton" style={{ height: 400 }} /></div>;
 
@@ -151,6 +197,28 @@ export default function Settings() {
                             </div>
                         )}
 
+                        {activeTab === 'lightCompany' && settings && (
+                            <div className="card-surface" style={{ padding: 32, cursor: 'default' }}>
+                                <h3 className="font-display" style={{ fontSize: 18, fontWeight: 600, marginBottom: 20 }}>Light Company Information</h3>
+                                <div className="dam-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                                    {[
+                                        { key: 'lightCompanyName', label: 'Company Name' },
+                                        { key: 'lightGstNumber', label: 'GST Number' },
+                                        { key: 'lightAddress', label: 'Address' },
+                                        { key: 'lightPhone', label: 'Phone' },
+                                        { key: 'lightEmail', label: 'Email' },
+                                        { key: 'lightWebsite', label: 'Website' },
+                                    ].map(f => (
+                                        <div key={f.key}>
+                                            <label htmlFor={`settings-${f.key}`} className="label">{f.label}</label>
+                                            <input id={`settings-${f.key}`} name={f.key} type="text" value={settings[f.key] || ''} onChange={e => setSettings({ ...settings, [f.key]: e.target.value })} className="input-dark" />
+                                        </div>
+                                    ))}
+                                </div>
+                                {user?.role === 'ADMIN' ? <button onClick={handleSave} className="btn-primary" style={{ marginTop: 24 }}><Save size={16} /> Save Changes</button> : <div style={{ marginTop: 24, color: 'var(--color-accent)', fontSize: 13 }}><X size={14} /> Admin access required to change</div>}
+                            </div>
+                        )}
+
                         {activeTab === 'bank' && settings && (
                             <div className="card-surface" style={{ padding: 32, cursor: 'default' }}>
                                 <h3 className="font-display" style={{ fontSize: 18, fontWeight: 600, marginBottom: 20 }}>Bank Details</h3>
@@ -178,6 +246,27 @@ export default function Settings() {
                             </div>
                         )}
 
+                        {activeTab === 'lightBank' && settings && (
+                            <div className="card-surface" style={{ padding: 32, cursor: 'default' }}>
+                                <h3 className="font-display" style={{ fontSize: 18, fontWeight: 600, marginBottom: 20 }}>Light Bank Details</h3>
+                                <div className="dam-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                                    {[
+                                        { key: 'lightAccountName', label: 'Account Name' },
+                                        { key: 'lightBankName', label: 'Bank Name' },
+                                        { key: 'lightAccountNumber', label: 'Account Number' },
+                                        { key: 'lightIfscCode', label: 'IFSC Code' },
+                                        { key: 'lightBankAddress', label: 'Bank Address' },
+                                    ].map(f => (
+                                        <div key={f.key}>
+                                            <label htmlFor={`settings-${f.key}`} className="label">{f.label}</label>
+                                            <input id={`settings-${f.key}`} name={f.key} type="text" value={settings[f.key] || ''} onChange={e => setSettings({ ...settings, [f.key]: e.target.value })} className="input-dark" />
+                                        </div>
+                                    ))}
+                                </div>
+                                {user?.role === 'ADMIN' ? <button onClick={handleSave} className="btn-primary" style={{ marginTop: 24 }}><Save size={16} /> Save Changes</button> : <div style={{ marginTop: 24, color: 'var(--color-accent)', fontSize: 13 }}><X size={14} /> Admin access required to change</div>}
+                            </div>
+                        )}
+
                         {activeTab === 'terms' && settings && (
                             <div className="card-surface" style={{ padding: 32, cursor: 'default' }}>
                                 <h3 className="font-display" style={{ fontSize: 18, fontWeight: 600, marginBottom: 20 }}>Default Terms & Conditions</h3>
@@ -191,6 +280,61 @@ export default function Settings() {
                                         <textarea id="settings-defaultTerms" name="defaultTerms" value={settings.defaultTerms || ''} onChange={e => setSettings({ ...settings, defaultTerms: e.target.value })} className="input-dark" style={{ height: 260, resize: 'none' }} />
                                     </div>
                                 </div>
+                                {user?.role === 'ADMIN' ? (
+                                    <button onClick={handleSave} className="btn-primary" style={{ marginTop: 24 }}><Save size={16} /> Save Changes</button>
+                                ) : (
+                                    <div style={{ marginTop: 24, padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'rgba(245,166,35,0.05)', border: '1px solid rgba(245,166,35,0.1)', color: 'var(--color-accent)', fontSize: 13, fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                                        <X size={14} /> Admin access required to change
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {activeTab === 'lightTerms' && settings && (
+                            <div className="card-surface" style={{ padding: 32, cursor: 'default' }}>
+                                <h3 className="font-display" style={{ fontSize: 18, fontWeight: 600, marginBottom: 20 }}>Light Default Terms &amp; Conditions</h3>
+                                <div>
+                                    <label htmlFor="settings-lightDefaultTerms" className="label">Default Terms</label>
+                                    <textarea id="settings-lightDefaultTerms" name="lightDefaultTerms" value={settings.lightDefaultTerms || ''} onChange={e => setSettings({ ...settings, lightDefaultTerms: e.target.value })} className="input-dark" style={{ height: 260, resize: 'vertical' }} />
+                                </div>
+                                {user?.role === 'ADMIN' ? <button onClick={handleSave} className="btn-primary" style={{ marginTop: 24 }}><Save size={16} /> Save Changes</button> : <div style={{ marginTop: 24, color: 'var(--color-accent)', fontSize: 13 }}><X size={14} /> Admin access required to change</div>}
+                            </div>
+                        )}
+
+                        {(activeTab === 'dam' || activeTab === 'light') && settings && profile && (
+                            <div className="card-surface" style={{ padding: 32, cursor: 'default' }}>
+                                <h3 className="font-display" style={{ fontSize: 20, fontWeight: 600, marginBottom: 24 }}>{profile.title}</h3>
+
+                                <h4 className="font-display" style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>Company Information</h4>
+                                <div className="dam-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 28 }}>
+                                    {profile.company.map(field => (
+                                        <div key={field.key}>
+                                            <label htmlFor={`settings-${field.key}`} className="label">{field.label}</label>
+                                            <input id={`settings-${field.key}`} name={field.key} type="text" value={settings[field.key] || ''} onChange={e => setSettings({ ...settings, [field.key]: e.target.value })} className="input-dark" />
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <h4 className="font-display" style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>Bank Details</h4>
+                                <div className="dam-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 28 }}>
+                                    {profile.bank.map(field => (
+                                        <div key={field.key}>
+                                            <label htmlFor={`settings-${field.key}`} className="label">{field.label}</label>
+                                            <input id={`settings-${field.key}`} name={field.key} type="text" value={settings[field.key] || ''} onChange={e => setSettings({ ...settings, [field.key]: e.target.value })} className="input-dark" />
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <h4 className="font-display" style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>Terms &amp; Conditions</h4>
+                                {activeTab === 'dam' && (
+                                    <div style={{ marginBottom: 16 }}>
+                                        <label htmlFor="settings-defaultGst" className="label">Default GST Rate (%)</label>
+                                        <input id="settings-defaultGst" name="defaultGst" type="number" value={settings.defaultGst ?? ''} onChange={e => setSettings({ ...settings, defaultGst: parseFloat(e.target.value) || 0 })} className="input-dark" style={{ width: 140 }} />
+                                    </div>
+                                )}
+                                <label htmlFor={`settings-${profile.terms}`} className="label">Default Terms</label>
+                                <textarea id={`settings-${profile.terms}`} name={profile.terms} value={settings[profile.terms] || ''} onChange={e => setSettings({ ...settings, [profile.terms]: e.target.value })} className="input-dark" style={{ height: 220, resize: 'vertical' }} />
+
                                 {user?.role === 'ADMIN' ? (
                                     <button onClick={handleSave} className="btn-primary" style={{ marginTop: 24 }}><Save size={16} /> Save Changes</button>
                                 ) : (

@@ -839,6 +839,9 @@ router.get('/:id/pdf', requireRole('ADMIN', 'STAFF'), async (req, res) => {
             ...quotation,
             lineItems: quotation.lineItems.map(serializeItem)
         };
+        if (mode === 'final_lights_gallery' && settings && (!serialized.notes || serialized.notes === settings.defaultTerms)) {
+            serialized.notes = settings.lightDefaultTerms || settings.defaultTerms || '';
+        }
 
         const pdfBuffer = await generatePDF(serialized, settings, mode);
 

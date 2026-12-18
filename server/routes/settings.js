@@ -11,10 +11,14 @@ const { validateBody } = require('../middleware/validate');
 const settingsSchema = z.object({
     companyName: z.string().max(150).optional(),
     address: z.string().max(500).optional(),
+    phone: z.string().max(50).optional(),
+    email: z.string().max(150).optional(),
+    website: z.string().max(255).optional(),
     bankName: z.string().max(150).optional(),
     accountName: z.string().max(150).optional(),
     accountNumber: z.string().max(50).optional(),
     ifscCode: z.string().max(30).optional(),
+    bankAddress: z.string().max(500).optional(),
     gstNumber: z.string().max(50).optional(),
     logoUrl: z.string().max(255).optional().nullable(),
     polarDiagramUrl: z.string().max(255).optional().nullable(),
@@ -22,7 +26,19 @@ const settingsSchema = z.object({
     defaultPaymentTerms: z.string().max(5000).optional(),
     prePrintedTerms: z.boolean().optional(),
     prePrintedPaymentTerms: z.boolean().optional(),
-    defaultGstRate: z.union([z.number(), z.string()]).optional()
+    defaultGstRate: z.union([z.number(), z.string()]).optional(),
+    lightCompanyName: z.string().max(150).optional(),
+    lightAddress: z.string().max(500).optional(),
+    lightPhone: z.string().max(50).optional(),
+    lightEmail: z.string().max(150).optional(),
+    lightWebsite: z.string().max(255).optional(),
+    lightGstNumber: z.string().max(50).optional(),
+    lightBankName: z.string().max(150).optional(),
+    lightAccountName: z.string().max(150).optional(),
+    lightAccountNumber: z.string().max(50).optional(),
+    lightIfscCode: z.string().max(30).optional(),
+    lightBankAddress: z.string().max(500).optional(),
+    lightDefaultTerms: z.string().max(5000).optional()
 });
 
 router.use(authenticate);
@@ -62,7 +78,16 @@ router.get('/', async (req, res) => {
                     accountNumber: 'XXXXXXXXXXXXXXXX',
                     ifscCode: 'DBSS0IN0874',
                     bankAddress: 'DBS Bank India Limited, Connaught Place, New Delhi',
-                    defaultTerms: '1. All prices are ex-works.\n2. GST as applicable.\n3. Delivery within 4-6 weeks from order confirmation.\n4. Payment terms: 50% advance, balance before dispatch.\n5. Quotation valid for 30 days.\n6. Warranty as per manufacturer terms.\n7. Installation charges extra if applicable.\n8. Transportation charges extra.\n9. Any changes in government taxes will be applicable.\n10. Subject to Delhi/NCR jurisdiction.'
+                    defaultTerms: '1. All prices are ex-works.\n2. GST as applicable.\n3. Delivery within 4-6 weeks from order confirmation.\n4. Payment terms: 50% advance, balance before dispatch.\n5. Quotation valid for 30 days.\n6. Warranty as per manufacturer terms.\n7. Installation charges extra if applicable.\n8. Transportation charges extra.\n9. Any changes in government taxes will be applicable.\n10. Subject to Delhi/NCR jurisdiction.',
+                    lightCompanyName: 'Lights Gallery',
+                    lightAddress: '120/500-8A, Lajpat Nagar, Kanpur (UP) 208005',
+                    lightPhone: '8935081100',
+                    lightEmail: 'lightsgallerydhruv@gmail.com',
+                    lightWebsite: 'https://lightsgallery.in/',
+                    lightBankName: 'State Bank of India, Naveen Market Kanpur',
+                    lightAccountName: 'Lights Gallery',
+                    lightAccountNumber: '31993317042',
+                    lightIfscCode: 'SBIN0005307'
                 }
             });
         }
@@ -78,15 +103,21 @@ router.put('/', requireRole('ADMIN'), validateBody(settingsSchema), async (req, 
     try {
         const {
             companyName, address, bankName, accountName, accountNumber,
-            ifscCode, gstNumber, logoUrl, polarDiagramUrl,
+            phone, email, website, bankAddress, ifscCode, gstNumber, logoUrl, polarDiagramUrl,
             defaultTerms, defaultPaymentTerms,
             prePrintedTerms, prePrintedPaymentTerms,
+            lightCompanyName, lightAddress, lightPhone, lightEmail, lightWebsite,
+            lightGstNumber, lightBankName, lightAccountName, lightAccountNumber,
+            lightIfscCode, lightBankAddress, lightDefaultTerms,
         } = req.body;
         const data = {
             companyName, address, bankName, accountName, accountNumber,
-            ifscCode, gstNumber, logoUrl, polarDiagramUrl,
+            phone, email, website, bankAddress, ifscCode, gstNumber, logoUrl, polarDiagramUrl,
             defaultTerms, defaultPaymentTerms,
             prePrintedTerms, prePrintedPaymentTerms,
+            lightCompanyName, lightAddress, lightPhone, lightEmail, lightWebsite,
+            lightGstNumber, lightBankName, lightAccountName, lightAccountNumber,
+            lightIfscCode, lightBankAddress, lightDefaultTerms,
         };
         // Handle both field names (client sends defaultGstRate, schema uses defaultGst)
         if (req.body.defaultGstRate != null) {
