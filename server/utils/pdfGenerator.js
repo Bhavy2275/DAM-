@@ -1137,9 +1137,17 @@ async function generatePDF(quotation, settings, mode) {
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 1056, height: 816 });
-    // Relaxed wait condition for better resilience to slow images
-    await page.setContent(html, { waitUntil: "networkidle2", timeout: 90000 });
-    await page.evaluateHandle("document.fonts.ready");
+    // Assets are embedded. Wait for their layout, independent of network-idle events.
+    await page.setContent(html, { waitUntil: "domcontentloaded", timeout: 90000 });
+    await page.evaluate(async () => {
+      await Promise.all([
+        document.fonts.ready,
+        ...Array.from(document.images, image => image.decode().catch(() => {
+          // Preserve the previous behavior for unavailable product thumbnails.
+          image.style.visibility = "hidden";
+        })),
+      ]);
+    });
 
     return await page.pdf({
       format: "Letter",
