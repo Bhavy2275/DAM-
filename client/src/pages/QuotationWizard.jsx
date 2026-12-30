@@ -2658,7 +2658,7 @@ const Step4Recommendations = memo(function Step4Recommendations({ items, setItem
 
     // ─────────────────────────────────────────────────────────────────────────────
 
-const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems, gstRate, activeLabels, notes, setNotes, settings, products = [], searches, setSearches, customLabels, onRenameLabel, onSetSections, customCols, setCustomCols, hiddenCols, setHiddenCols }) {
+const Step5FinalQuotation = memo(function Step5FinalQuotation({ discountType, discountValue, onDiscountChange, items, setItems, gstRate, activeLabels, notes, setNotes, settings, products = [], searches, setSearches, customLabels, onRenameLabel, onSetSections, customCols, setCustomCols, hiddenCols, setHiddenCols }) {
 
     const [openSearch, setOpenSearch] = useState(null);
     const newSectionId = useRef(null);
@@ -2981,26 +2981,16 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
         const amt = parseFloat(it.finalAmount) || 0;
 
-        const isInc = it.finalPriceType === 'LP_INC';
-
-        return acc + (isInc ? amt * 1.18 : amt);
+        return acc + amt;
 
     }, 0);
 
-    const gstAmt = items.reduce((acc, it) => {
-
-        const amt = parseFloat(it.finalAmount) || 0;
-
-        // finalAmount is always stored as NET (ex-GST) regardless of priceType,
-        // so GST is always amt * gstRate / 100
-        return acc + amt * (gstRate / 100);
-
-    }, 0);
-
+    const value = Math.max(0, Number(discountValue) || 0);
+    const discount = Math.min(subtotal, discountType === 'AMOUNT' ? value : subtotal * Math.min(value, 100) / 100);
+    const taxable = Math.max(0, subtotal - discount);
+    const gstAmt = taxable * (Number(gstRate) / 100);
     const { cgst, sgst } = splitGst(gstAmt);
-    const grandTotal = subtotal + gstAmt;
-
-
+    const grandTotal = taxable + gstAmt;
 
     return (
 
@@ -3191,12 +3181,12 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
                                 <Fragment key={section.id}>
                                     {sections.length > 0 && (section.id || rowsBySection.get('').length > 0) && (
                                         <tr style={{ background: 'var(--color-elevated)' }}>
-                                            <td colSpan={12 + (customCols?.length || 0)} style={{ padding: 8 }}>
+                                            <td colSpan={12 + (customCols?.length || 0)} style={{ padding: 8, textAlign: 'center' }}>
                                                 {section.id ? (
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
                                                         <span>{sectionIndex + 1}.</span>
                                                         <input className="input-dark" value={section.name} aria-label="Section name"
-                                                            style={{ width: 200 }}
+                                                            style={{ width: 200, textAlign: 'center' }}
                                                             ref={input => {
                                                                 if (input && section.id === newSectionId.current) {
                                                                     newSectionId.current = null;
@@ -3906,6 +3896,24 @@ const Step5FinalQuotation = memo(function Step5FinalQuotation({ items, setItems,
 
                                         </tr>
 
+                                        <tr style={{ background: 'var(--color-base)' }}>
+                                            <td colSpan={11} style={{ padding: '6px 8px', textAlign: 'right' }}>
+                                                <label style={{ fontSize: 12, marginRight: 8 }}>Quotation discount</label>
+                                                <select aria-label="Discount type" value={discountType} onChange={e => onDiscountChange({ discountType: e.target.value, discountValue: 0 })}>
+                                                    <option value="PERCENT">Percentage (%)</option>
+                                                    <option value="AMOUNT">Amount (₹)</option>
+                                                </select>
+                                                <input aria-label="Quotation discount" type="number" min="0" max={discountType === 'PERCENT' ? 100 : subtotal} step="any"
+                                                    value={discountValue || ''} placeholder="0" style={{ width: 85, marginLeft: 8, backgroundColor: '#fff', color: '#111' }}
+                                                    onChange={e => onDiscountChange({ discountValue: Math.min(discountType === 'PERCENT' ? 100 : subtotal, Math.max(0, Number(e.target.value) || 0)) })} />
+                                            </td>
+                                            <td colSpan={valSpan} style={{ padding: '6px 8px', fontSize: 12 }}>−{formatINR(discount)}</td>
+                                        </tr>
+                                        {discount > 0 && <tr style={{ background: 'var(--color-base)' }}>
+                                            <td colSpan={11} style={{ padding: '6px 8px', textAlign: 'right', fontSize: 12 }}>Taxable amount</td>
+                                            <td colSpan={valSpan} style={{ padding: '6px 8px', fontSize: 12 }}>{formatINR(taxable)}</td>
+                                        </tr>}
+
                                         {['CGST', 'SGST'].map((label, index) => (
                                             <tr key={label} style={{ background: 'var(--color-base)' }}>
                                                 <td colSpan={11} style={{ padding: '4px 8px', textAlign: 'right', fontSize: 12 }}>{label} {gstRate / 2}%</td>
@@ -4035,7 +4043,7 @@ export default function QuotationWizard() {
 
 
 
-    const [form, setForm] = useState({ quoteTitle: '', clientId: '', projectName: '', city: '', state: '', validDays: 30, gstRate: 18 });
+    const [form, setForm] = useState({ quoteTitle: '', clientId: '', projectName: '', city: '', state: '', validDays: 30, gstRate: 18, discountType: 'PERCENT', discountValue: 0 });
 
     const [items, setItems] = useState([]);
 
@@ -4161,7 +4169,9 @@ export default function QuotationWizard() {
 
                 validDays: data.validDays || 30,
 
-                gstRate: data.gstRate || 18,
+                gstRate: data.gstRate ?? 18,
+                discountType: data.discountType || 'PERCENT',
+                discountValue: data.discountValue || 0,
 
             });
 
@@ -4797,6 +4807,8 @@ export default function QuotationWizard() {
 
                         <Step5FinalQuotation
 
+                            discountType={form.discountType} discountValue={form.discountValue}
+                            onDiscountChange={patch => setForm(f => ({ ...f, ...patch }))}
                             items={items} setItems={setItems}
 
                             gstRate={form.gstRate} activeLabels={activeLabels}

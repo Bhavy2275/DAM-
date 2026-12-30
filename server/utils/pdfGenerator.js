@@ -180,21 +180,28 @@ function groupSections(items, quotation) {
   }
 
   const headings = new Map();
+  let pending = [];
   for (const [index, section] of sections.entries()) {
+    const name = String(section.name || "").trim() || "Untitled section";
+    pending.push(`${index + 1}. ${name}`);
     const firstItem = groups.get(section.id)[0];
     if (firstItem) {
-      const name = String(section.name || "").trim() || "Untitled section";
-      headings.set(firstItem, `${index + 1}. ${name}`);
+      headings.set(firstItem, pending);
+      pending = [];
     }
   }
   const firstUnassigned = groups.get("")[0];
-  if (firstUnassigned) headings.set(firstUnassigned, "Unassigned");
-  return { items: [...groups.values()].flat(), headings };
+  if (firstUnassigned) {
+    headings.set(firstUnassigned, [...pending, "Unassigned"]);
+    pending = [];
+  }
+  return { items: [...groups.values()].flat(), headings, trailingHeadings: pending };
 }
 
 function sectionHeading(name, colCount) {
   if (!name) return "";
-  return `<tr style="break-after:avoid"><th scope="rowgroup" colspan="${Math.max(1, colCount)}" style="${TD}background:#e5edf7;text-align:left">${esc(name)}</th></tr>`;
+  if (Array.isArray(name)) return name.map(heading => sectionHeading(heading, colCount)).join("");
+  return `<tr style="break-after:avoid"><th scope="rowgroup" colspan="${Math.max(1, colCount)}" style="${TD}background:#e5edf7;text-align:center">${esc(name)}</th></tr>`;
 }
 
 function splitGst(amount) {
@@ -469,8 +476,11 @@ async function finalTableHTML(quotation, logoB64) {
   });
 
   const subtotal = finalSub;
-  const gstAmt = finalGst;
-  const grand = subtotal + gstAmt;
+  const discountValue = Math.max(0, Number(quotation.discountValue) || 0);
+  const discount = Math.min(subtotal, quotation.discountType === 'AMOUNT' ? discountValue : subtotal * Math.min(discountValue, 100) / 100);
+  const taxable = Math.max(0, subtotal - discount);
+  const gstAmt = taxable * gstMult;
+  const grand = taxable + gstAmt;
 
   const grouped = groupSections(items, quotation);
   items = grouped.items;
@@ -600,6 +610,7 @@ async function finalTableHTML(quotation, logoB64) {
     rowsHTML += rowHtml;
   });
 
+  rowsHTML += sectionHeading(grouped.trailingHeadings, specColCount + brandColCount);
   const footerSpan = Math.max(1, specColCount + brandColCount - 1);
   const { cgst, sgst } = splitGst(gstAmt);
   const tfootHTML = `
@@ -608,6 +619,13 @@ async function finalTableHTML(quotation, logoB64) {
     <td colspan="${footerSpan}" style="${TD}text-align:right;font-weight:700;background:#f0f4f8;font-size:8.5px">Sub-Total</td>
     <td style="${TD}${PRICE_STYLE}font-weight:700;background:#f0f4f8">${fmt(subtotal)}</td>
   </tr>
+  ${discount > 0 ? `<tr>
+    <td colspan="${footerSpan}" style="${TD}text-align:right;background:#f0f4f8;font-size:8.5px">Quotation discount${quotation.discountType === 'AMOUNT' ? '' : ` (${discountValue}%)`}</td>
+    <td style="${TD}${PRICE_STYLE}background:#f0f4f8">−${fmt(discount)}</td>
+  </tr><tr>
+    <td colspan="${footerSpan}" style="${TD}text-align:right;background:#f0f4f8;font-size:8.5px">Taxable amount</td>
+    <td style="${TD}${PRICE_STYLE}background:#f0f4f8">${fmt(taxable)}</td>
+  </tr>` : ''}
   ${[["CGST", cgst], ["SGST", sgst]].map(([label, amount]) => `
   <tr>
     <td colspan="${footerSpan}" style="${TD}text-align:right;background:#f0f4f8;font-size:8.5px">${label} (${gstRate / 2}%)</td>
@@ -655,6 +673,7 @@ async function finalTableHTML(quotation, logoB64) {
   ${customTds}
 </tr>`;
     }
+    addOnsRows += sectionHeading(grouped.trailingHeadings, customCols.length + Number(sSno) + Number(sCode) + Number(sDesc));
     addOnsTable = `
 <div style="padding:12px 10px 0;font-family:Arial,sans-serif">
   <div style="background:#a6a6a6;color:#111;text-align:center;font-weight:700;font-size:11px;
@@ -899,6 +918,7 @@ async function allRecsTableHTML(quotation) {
       rowsHTML += rowHtml;
     }
 
+    rowsHTML += sectionHeading(grouped.trailingHeadings, baseColCount + activeLabels.length * recColCount);
     // tfoot
     const totalDefs = [
       { label: "SUM", key: "sum", bg: "#f0f4f8", color: "#333" },
@@ -973,6 +993,7 @@ async function allRecsTableHTML(quotation) {
 </tr>`;
     }
 
+    summaryRows += sectionHeading(grouped.trailingHeadings, summaryColspan + activeLabels.length);
     const summaryRecTh = activeLabels.map((label, i) =>
       `<th style="${TH}">AMOUNT (${label})</th>`
     ).join("");
@@ -1014,7 +1035,8 @@ async function allRecsTableHTML(quotation) {
   ${customTds}
 </tr>`;
       });
-      addOnsTable = `
+      addOnsRows += sectionHeading(grouped.trailingHeadings, customCols.length + Number(sSno) + Number(sCode) + Number(sDesc));
+    addOnsTable = `
 <div style="padding:16px 10px 0;font-family:Arial,sans-serif">
   <div style="background:#0b162c;color:#ffffff;text-align:center;font-weight:700;font-size:11px;
               padding:9px 14px;letter-spacing:1.5px;margin-bottom:0">ADD-ONS</div>

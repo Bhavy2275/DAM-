@@ -16,6 +16,8 @@ const quoteHeaderSchema = z.object({
     status: z.enum(['DRAFT', 'SENT', 'ACCEPTED', 'REJECTED', 'INVOICED']).optional(),
     validDays: z.number().int().optional(),
     gstRate: z.number().optional(),
+    discountType: z.enum(['PERCENT', 'AMOUNT']).optional(),
+    discountValue: z.number().finite().min(0).optional(),
     notes: z.string().max(5000).optional(),
     customLabels: z.any().optional()
 });
@@ -83,6 +85,14 @@ function serializeItem(item) {
     };
 }
 
+function quotationTotals(subtotal, quotation) {
+    const value = Math.max(0, Number(quotation.discountValue) || 0);
+    const discount = Math.min(subtotal, quotation.discountType === 'AMOUNT' ? value : subtotal * Math.min(value, 100) / 100);
+    const taxable = Math.max(0, subtotal - discount);
+    const gstAmount = taxable * (Number(quotation.gstRate ?? 18) / 100);
+    return { subtotal, gstAmount, grandTotal: taxable + gstAmount };
+}
+
 // Recalculate and persist quotation totals after any item change
 // Recalculate and persist quotation totals after any item change
 async function recalculateQuotationTotal(quotationId, tx = prisma) {
@@ -105,8 +115,7 @@ async function recalculateQuotationTotal(quotationId, tx = prisma) {
         const quotation = await tx.quotation.findUnique({ where: { id: quotationId } });
         if (!quotation) return;
         
-        const gstAmount = subtotal * ((Number(quotation.gstRate) || 18) / 100);
-        const grandTotal = subtotal + gstAmount;
+        const { gstAmount, grandTotal } = quotationTotals(subtotal, quotation);
         
         await tx.quotation.update({
             where: { id: quotationId },
@@ -132,7 +141,7 @@ router.put('/:id/batch', validateBody(batchSchema), async (req, res) => {
 
             // 1. Update Header if provided
             if (header) {
-                const VALID_HEADER_FIELDS = ['quoteTitle', 'projectName', 'city', 'state', 'validDays', 'gstRate', 'status', 'clientId'];
+                const VALID_HEADER_FIELDS = ['quoteTitle', 'projectName', 'city', 'state', 'validDays', 'gstRate', 'discountType', 'discountValue', 'status', 'clientId'];
                 const updateData = {};
                 VALID_HEADER_FIELDS.forEach(f => {
                     if (header[f] !== undefined) updateData[f] = header[f];
@@ -358,8 +367,7 @@ router.post('/recalculate-all', requireRole('ADMIN'), async (req, res) => {
                 }, 0);
             }
 
-            const gstAmount  = subtotal * ((Number(q.gstRate) || 18) / 100);
-            const grandTotal = subtotal + gstAmount;
+            const { gstAmount, grandTotal } = quotationTotals(subtotal, q);
 
             // ONLY update financial fields — never touch quoteNumber here
             // quoteNumber already exists for all records (it has @unique constraint)
@@ -405,14 +413,16 @@ router.get('/:id', async (req, res) => {
 // POST /api/quotations  — create header (Step 3)
 router.post('/', validateBody(quoteHeaderSchema), async (req, res) => {
     try {
-        const { quoteTitle, clientId, projectName, city, state, validDays, gstRate, notes, customLabels } = req.body;
+        const { quoteTitle, clientId, projectName, city, state, validDays, gstRate, notes, customLabels, discountType, discountValue } = req.body;
         const quoteNumber = await generateQuoteNumber();
         const quotation = await prisma.quotation.create({
             data: {
                 quoteNumber, quoteTitle, clientId, projectName,
                 city: city || '', state: state || '',
                 validDays: validDays || 30,
-                gstRate: gstRate || 18,
+                gstRate: gstRate ?? 18,
+                discountType: discountType || 'PERCENT',
+                discountValue: discountValue || 0,
                 notes: notes || '',
                 customLabels: customLabels || null,
                 createdById: req.user.id,
@@ -429,8 +439,8 @@ router.post('/', validateBody(quoteHeaderSchema), async (req, res) => {
 // PUT /api/quotations/:id  — update header
 router.put('/:id', validateBody(quoteHeaderSchema.partial()), async (req, res) => {
     try {
-        const { quoteTitle, clientId, projectName, city, state, status, validDays, gstRate, notes, customLabels } = req.body;
-        const updateData = { quoteTitle, clientId, projectName, city, state, status, validDays, gstRate, notes };
+        const { quoteTitle, clientId, projectName, city, state, status, validDays, gstRate, notes, customLabels, discountType, discountValue } = req.body;
+        const updateData = { quoteTitle, clientId, projectName, city, state, status, validDays, gstRate, notes, discountType, discountValue };
         if (customLabels !== undefined) updateData.customLabels = customLabels;
         const quotation = await prisma.quotation.update({
             where: { id: req.params.id },
@@ -438,7 +448,7 @@ router.put('/:id', validateBody(quoteHeaderSchema.partial()), async (req, res) =
             include: { client: true }
         });
         // If gstRate changed, recalculate stored totals
-        if (gstRate !== undefined) {
+        if (gstRate !== undefined || discountType !== undefined || discountValue !== undefined) {
             await recalculateQuotationTotal(req.params.id);
         }
         res.json(quotation);
@@ -480,6 +490,8 @@ router.post('/:id/duplicate', requireRole('ADMIN', 'STAFF'), async (req, res) =>
                 state: original.state,
                 validDays: original.validDays,
                 gstRate: original.gstRate,
+                discountType: original.discountType,
+                discountValue: original.discountValue,
                 notes: original.notes,
                 customLabels: original.customLabels,
                 createdById: req.user.id,

@@ -81,6 +81,8 @@ model Quotation {
   createdById String
   notes         String?
   customLabels  String? // JSON: { "quoteTitle": "Site Title", "col_brand": "Make", ... }
+  discountType String @default("PERCENT")
+  discountValue Float @default(0)
   grandTotal  Float           @default(0)
   subtotal    Float           @default(0)
   gstAmount   Float           @default(0)
